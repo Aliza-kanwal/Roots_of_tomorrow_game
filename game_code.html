@@ -1,0 +1,3997 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Roots of Tomorrow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           CSS RESET & BASE STYLES
+           ============================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body, html { 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1a1a1a;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            touch-action: none;
+        }
+        
+        /* ============================================
+           CSS CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            /* Colors */
+            --color-primary: #4ade80;
+            --color-primary-hover: #22c55e;
+            --color-primary-dark: #16a34a;
+            --color-accent: #60a5fa;
+            --color-accent-hover: #3b82f6;
+            --color-neutral-dark: #1a1a1a;
+            --color-neutral-mid: #2a3a2a;
+            --color-neutral-light: rgba(255, 255, 255, 0.9);
+            --color-glow: rgba(74, 222, 128, 0.4);
+            --color-glow-strong: rgba(74, 222, 128, 0.6);
+            
+            /* Shadows & Effects */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --glow-primary: 0 0 20px var(--color-glow), 0 0 40px var(--color-glow);
+            --glow-strong: 0 0 30px var(--color-glow-strong), 0 0 60px var(--color-glow-strong);
+            
+            /* Animation Timings */
+            --transition-fast: 150ms;
+            --transition-normal: 300ms;
+            --transition-slow: 500ms;
+            
+            /* Easing Functions */
+            --ease-out: cubic-bezier(0.0, 0, 0.2, 1);
+            --ease-bounce: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+            
+            /* Spacing Scale */
+            --space-xs: 8px;
+            --space-sm: 16px;
+            --space-md: 24px;
+            --space-lg: 32px;
+            --space-xl: 48px;
+        }
+        
+        /* ============================================
+           GAME CANVAS
+           ============================================ */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: var(--color-neutral-mid);
+        }
+        
+        /* ============================================
+           UI OVERLAY CONTAINER
+           ============================================ */
+        .ui-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .ui-overlay > * {
+            pointer-events: auto;
+        }
+        
+        /* ============================================
+           TOP STATUS BAR
+           ============================================ */
+        #statusBar {
+            position: absolute;
+            top: var(--space-sm);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: 12px var(--space-md);
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--color-primary);
+            border-radius: 100px;
+            box-shadow: var(--shadow-md), var(--glow-primary);
+            z-index: 100;
+        }
+        
+        #progressBar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        #progressBar .progress-fill {
+            width: 100px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        #progressBar .progress-fill-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            border-radius: 10px;
+            transition: width 0.5s ease-out;
+            box-shadow: 0 0 10px var(--color-glow);
+        }
+        
+        #orbCounter {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+            text-shadow: 0 0 10px var(--color-glow);
+        }
+        
+        #orbCounter .label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-right: 4px;
+        }
+        
+        #orbIcon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #60a5fa, #3b82f6);
+            box-shadow: 0 0 15px rgba(96, 165, 250, 0.6);
+            animation: orbPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes orbPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 15px rgba(96, 165, 250, 0.6);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 25px rgba(96, 165, 250, 0.8);
+            }
+        }
+        
+        /* ============================================
+           CHARACTER SWITCHER (BOTTOM CENTER)
+           ============================================ */
+        #characterSwitcher {
+            position: absolute;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            border-radius: 100px;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+        }
+        
+        .char-button {
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            background: rgba(42, 58, 42, 0.6);
+            cursor: pointer;
+            transition: all var(--transition-normal) var(--ease-out);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .char-button::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            opacity: 0;
+            transition: opacity var(--transition-normal) var(--ease-out);
+            z-index: -1;
+        }
+        
+        .char-button:active {
+            transform: scale(0.95);
+        }
+        
+        .char-button.active {
+            border-color: var(--color-primary);
+            box-shadow: var(--glow-strong);
+            transform: scale(1.1);
+        }
+        
+        .char-button.active::before {
+            opacity: 0.3;
+        }
+        
+        .char-button img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* ============================================
+           VIRTUAL JOYSTICK
+           ============================================ */
+        #joystickContainer {
+            position: absolute;
+            bottom: var(--space-lg);
+            left: var(--space-lg);
+            width: 160px;
+            height: 160px;
+            z-index: 100;
+        }
+        
+        #joystickBase {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(8px);
+            border: 3px solid rgba(74, 222, 128, 0.3);
+            box-shadow: var(--shadow-md), inset 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        #joystickStick {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), var(--glow-primary);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 100ms var(--ease-out);
+        }
+        
+        /* ============================================
+           ACTION BUTTON
+           ============================================ */
+        #actionButton {
+            position: absolute;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: 4px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            transition: all var(--transition-normal) var(--ease-out);
+            box-shadow: var(--shadow-lg), var(--glow-strong);
+        }
+        
+        #actionButton:active {
+            transform: scale(0.92);
+            box-shadow: var(--shadow-md), var(--glow-primary);
+        }
+        
+        #actionButton.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+        }
+        
+        /* ============================================
+           STORY DRAWER (SLIDE-UP PANEL)
+           ============================================ */
+        #storyDrawer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(26, 26, 26, 0.98), rgba(26, 26, 26, 0.95));
+            backdrop-filter: blur(20px);
+            border-top: 3px solid var(--color-primary);
+            border-radius: 32px 32px 0 0;
+            padding: var(--space-lg) var(--space-md) var(--space-xl);
+            z-index: 200;
+            transform: translateY(100%);
+            transition: transform var(--transition-slow) var(--ease-out);
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6), 0 0 60px var(--color-glow);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        #storyDrawer.visible {
+            transform: translateY(0);
+        }
+        
+        #storyDrawer::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+        }
+        
+        #storyDrawer h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--space-md);
+            text-shadow: 0 0 20px var(--color-glow);
+        }
+        
+        #storyDrawer p {
+            color: var(--color-neutral-light);
+            line-height: 1.7;
+            font-size: 18px;
+            margin-bottom: var(--space-lg);
+        }
+        
+        #storyDrawer button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal) var(--ease-out);
+            box-shadow: var(--shadow-md), var(--glow-primary);
+        }
+        
+        #storyDrawer button:active {
+            transform: scale(0.97);
+        }
+        /* ============================================
+           LOADING SCREEN
+           ============================================ */
+        #loadingScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f1f15 0%, #1a3a2a 50%, #0f2a1f 100%);
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity var(--transition-slow) var(--ease-out);
+        }
+        
+        #loadingScreen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #loadingScreen h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 64px;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            text-shadow: 0 0 60px var(--color-glow-strong), 0 0 30px var(--color-glow);
+            line-height: 1.2;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes titleGlow {
+            0%, 100% {
+                text-shadow: 0 0 60px var(--color-glow-strong), 0 0 30px var(--color-glow);
+                transform: scale(1);
+            }
+            50% {
+                text-shadow: 0 0 80px var(--color-glow-strong), 0 0 50px var(--color-glow), 0 0 100px rgba(74, 222, 128, 0.3);
+                transform: scale(1.02);
+            }
+        }
+        
+        .loading-container {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .loading-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .loading-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            border-radius: 100px;
+            width: 0%;
+            transition: width 0.3s ease-out;
+            box-shadow: 0 0 20px var(--color-glow);
+        }
+
+        
+        .loading-text {
+            text-align: center;
+            margin-top: var(--space-sm);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+            text-shadow: 0 0 10px var(--color-glow);
+        }
+        
+        /* ============================================
+           SPLASH SCREEN (with forest background)
+           ============================================ */
+        #splashScreen {
+            position: fixed;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(15, 31, 21, 0.7), rgba(26, 26, 26, 0.85)), 
+                url('https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') center/cover;
+    z-index: 450;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-slow) var(--ease-out);
+        }
+
+#splashScreen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.6;
+    z-index: -1;
+}
+    #splashScreen.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+
+       #splashScreen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('forest_image.webp');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.6;
+    z-index: -1;
+}
+        
+        #splashScreen h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--color-primary);
+            text-align: center;
+            margin-bottom: var(--space-md);
+            text-shadow: 0 0 40px var(--color-glow-strong), 0 4px 20px rgba(0, 0, 0, 0.8);
+            line-height: 1.1;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        #splashScreen .subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            font-weight: 500;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+        
+        #splashScreen #splashPlayButton {
+            padding: 24px 72px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal) var(--ease-out);
+            box-shadow: var(--shadow-lg), var(--glow-strong);
+            text-transform: uppercase;
+            animation: fadeInUp 1s ease-out 0.4s both, buttonPulse 2s ease-in-out 1.5s infinite;
+        }
+        
+        @keyframes buttonPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: var(--shadow-lg), var(--glow-strong);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 40px var(--color-glow-strong), 0 0 80px var(--color-glow);
+            }
+        }
+        
+        #splashScreen #splashPlayButton:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), var(--glow-strong);
+        }
+        
+        #splashScreen #splashPlayButton:active {
+            transform: scale(0.97);
+        }
+        
+        /* ============================================
+           START SCREEN (story description)
+           ============================================ */
+        #startScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a3d2c 0%, #1a4d3a 25%, #0f3d2f 50%, #1a5a42 75%, #0d3d2a 100%);
+            z-index: 400;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl) var(--space-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-slow) var(--ease-out);
+            overflow-y: auto;
+        }
+        
+        #startScreen.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        #startScreen h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--space-md);
+            text-shadow: 0 0 40px var(--color-glow-strong);
+        }
+        
+        #startScreen .subtitle {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: var(--space-xl);
+        }
+        
+        #startScreen .story-intro {
+            max-width: 700px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            border-radius: 20px;
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        
+        #startScreen .story-intro p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            line-height: 1.8;
+            text-align: center;
+        }
+        
+        #startScreen .characters-preview {
+            display: flex;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            justify-content: center;
+        }
+        
+        #startScreen .char-preview {
+            text-align: center;
+        }
+        
+        #startScreen .char-preview img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid rgba(74, 222, 128, 0.5);
+            margin-bottom: var(--space-xs);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        #startScreen .char-preview .char-name {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 4px;
+        }
+        
+        #startScreen button {
+            padding: 24px 72px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal) var(--ease-out);
+            box-shadow: var(--shadow-lg), var(--glow-strong);
+        }
+        
+        #startScreen button:hover {
+            transform: translateY(-4px);
+        }
+        
+        #startScreen button:active {
+            transform: scale(0.97);
+        }
+        
+        /* ============================================
+           COMPLETION SCREENS
+           ============================================ */
+        #completionScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a3d2c 0%, #1a4d3a 50%, #0d3d2a 100%);
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-slow) var(--ease-out);
+        }
+        
+        #completionScreen.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #completionScreen h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--space-lg);
+            text-shadow: 0 0 30px var(--color-glow-strong);
+        }
+        
+        #completionScreen p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            line-height: 1.6;
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: var(--space-xl);
+        }
+        
+        #completionScreen .stats {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            border-radius: 20px;
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            min-width: 400px;
+        }
+        
+        #completionScreen .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-sm);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        #completionScreen .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        #completionScreen .stat-value {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        
+        #completionScreen button {
+            padding: 18px 48px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal) var(--ease-out);
+            box-shadow: var(--shadow-md), var(--glow-primary);
+        }
+        
+        #completionScreen button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg), var(--glow-strong);
+        }
+        
+        #completionScreen button:active {
+            transform: scale(0.97);
+        }
+        
+        #finalEndingScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a3d2c 0%, #1a4d3a 50%, #0d3d2a 100%);
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-slow) var(--ease-out);
+        }
+        
+        #finalEndingScreen.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        #finalEndingScreen h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--space-lg);
+            text-shadow: 0 0 40px var(--color-glow-strong);
+        }
+        
+        #finalEndingScreen .ending-content {
+            max-width: 700px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            border-radius: 20px;
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        
+        #finalEndingScreen .ending-content p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            line-height: 1.8;
+            text-align: center;
+        }
+        
+        #finalEndingScreen .final-stats {
+            display: flex;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        #finalEndingScreen .final-stat-item {
+            text-align: center;
+            padding: var(--space-md);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            min-width: 150px;
+        }
+        
+        #finalEndingScreen .final-stat-item span:first-child {
+            display: block;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: var(--space-xs);
+        }
+        
+        #finalEndingScreen .final-stat-value {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        
+        #finalEndingScreen button {
+            padding: 18px 48px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal) var(--ease-out);
+            box-shadow: var(--shadow-md), var(--glow-primary);
+        }
+        
+        #finalEndingScreen button:active {
+            transform: scale(0.97);
+        }
+        
+        /* ============================================
+           PUZZLE MINI-GAME SCREENS
+           ============================================ */
+        #wordlePuzzleScreen.visible,
+        #mazePuzzleScreen.visible,
+        #flappyBirdScreen.visible {
+            display: block !important;
+            opacity: 1 !important;
+        }
+        
+        .wordle-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        
+        .wordle-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #475569;
+            border-radius: 8px;
+            color: white;
+            text-transform: uppercase;
+        }
+        
+        .wordle-cell.correct {
+            background: #22c55e;
+            border-color: #22c55e;
+        }
+        
+        .wordle-cell.present {
+            background: #f59e0b;
+            border-color: #f59e0b;
+        }
+        
+        .wordle-cell.absent {
+            background: #475569;
+            border-color: #475569;
+        }
+        
+        .maze-cell {
+            aspect-ratio: 1;
+            background: #2a3a2a;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        
+        .maze-cell.wall {
+            background: #1a2a1a;
+        }
+        
+        .maze-cell.path {
+            background: #3a4a3a;
+        }
+        
+        .maze-cell.player {
+            background: #4ade80;
+            border-radius: 50%;
+        }
+        
+        .maze-cell.robot {
+            background: #ef4444;
+        }
+        
+        .maze-cell.item {
+            background: #fbbf24;
+            border-radius: 50%;
+        }
+        
+        .maze-cell.exit {
+            background: #60a5fa;
+        }
+        
+        /* Fix choice panel visibility */
+        #choiceBackdrop.visible,
+        #choicePanel.visible {
+            display: block !important;
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="loadingScreen">
+        <h1>🌿 Roots of Tomorrow 🌿</h1>
+        <div class="loading-container">
+            <div class="loading-bar-bg">
+                <div class="loading-bar-fill" id="loadingBarFill"></div>
+            </div>
+            <div class="loading-text" id="loadingText">Loading... 0%</div>
+        </div>
+    </div>
+    
+    
+    <div id="splashScreen">
+        <h1>🌿 Roots of Tomorrow 🌿</h1>
+        <div class="subtitle">A Journey of Balance</div>
+        <button id="splashPlayButton">Play Now</button>
+    </div>
+    
+    
+    <div id="startScreen">
+        <h1>Roots of Tomorrow</h1>
+        <div class="subtitle" id="levelSubtitle">Level 1: Whispering Forest</div>
+        <div class="story-intro">
+            <p id="levelIntro">In a world where nature and technology teeter on the brink of collapse, three heroes emerge to restore balance.</p>
+        </div>
+        <div class="characters-preview">
+            <div class="char-preview">
+                <img id="startFoxIcon" src="" alt="Fox">
+                <div class="char-name">🦊 Fox</div>
+            </div>
+            <div class="char-preview">
+                <img id="startOtterIcon" src="" alt="Otter">
+                <div class="char-name">🦦 Otter</div>
+            </div>
+            <div class="char-preview">
+                <img id="startHawkIcon" src="" alt="Hawk">
+                <div class="char-name">🦅 Hawk</div>
+            </div>
+        </div>
+        <button id="playButton">Start Adventure</button>
+    </div>
+    
+    
+    <canvas id="gameCanvas"></canvas>
+    
+    
+    <div class="ui-overlay">
+        
+        <div id="statusBar">
+            <div id="progressBar">
+                <span class="label">Progress:</span>
+                <div class="progress-fill">
+                    <div class="progress-fill-inner" id="progressFillInner" style="width: 0%"></div>
+                </div>
+                <span id="progressText">0%</span>
+            </div>
+            <div id="orbCounter">
+                <span class="label">Memory Orbs:</span>
+                <div id="orbIcon"></div>
+                <span id="orbCount">0/5</span>
+            </div>
+            <div id="levelIndicator" style="font-size: 14px; color: rgba(255,255,255,0.8);">Level 1</div>
+        </div>
+        
+        
+        <div id="characterSwitcher">
+            <button class="char-button active" data-character="fox">
+                <img id="foxIcon" src="" alt="Fox">
+            </button>
+            <button class="char-button" data-character="otter">
+                <img id="otterIcon" src="" alt="Otter">
+            </button>
+            <button class="char-button" data-character="hawk">
+                <img id="hawkIcon" src="" alt="Hawk">
+            </button>
+        </div>
+        
+        
+        <div id="joystickContainer">
+            <div id="joystickBase">
+                <div id="joystickStick"></div>
+            </div>
+        </div>
+        
+        
+        <button id="actionButton" class="hidden">PRESS R</button>
+    </div>
+    
+    
+    <div id="drawerBackdrop" style="position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 199; opacity: 0; pointer-events: none; transition: opacity 0.3s;"></div>
+    <div id="storyDrawer">
+        <h3>Memory Fragment</h3>
+        <p id="storyText"></p>
+        <button id="storyCloseBtn">Continue</button>
+    </div>
+    
+    
+    <div id="choiceBackdrop" style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 299; display: none;"></div>
+    <div id="choicePanel" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #0a3d2c, #1a4d3a); border: 3px solid #4ade80; border-radius: 24px; padding: 48px; max-width: 600px; z-index: 300; display: none;">
+        <h2 style="font-family: 'Fredoka', sans-serif; font-size: 32px; color: #4ade80; margin-bottom: 24px; text-align: center;">Make Your Choice</h2>
+        <p id="choiceText" style="color: rgba(255,255,255,0.9); font-size: 18px; line-height: 1.6; margin-bottom: 32px; text-align: center;"></p>
+        <div style="display: flex; gap: 16px; justify-content: center;">
+            <button class="choice-button" data-choice="technology" style="padding: 16px 32px; background: linear-gradient(135deg, #60a5fa, #3b82f6); border: none; border-radius: 12px; color: white; font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 600; cursor: pointer;">⚙️ Restore Technology</button>
+            <button class="choice-button" data-choice="nature" style="padding: 16px 32px; background: linear-gradient(135deg, #4ade80, #22c55e); border: none; border-radius: 12px; color: white; font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 600; cursor: pointer;">🌿 Embrace Nature</button>
+        </div>
+    </div>
+    
+    
+    <div id="completionScreen">
+        <h1>Level Complete!</h1>
+        <p id="completionMessage"></p>
+        <div class="stats">
+            <div class="stat-item">
+                <span>Memory Orbs Collected:</span>
+                <span class="stat-value" id="statOrbs">5/5</span>
+            </div>
+            <div class="stat-item">
+                <span>Puzzles Solved:</span>
+                <span class="stat-value" id="statPuzzles">3/3</span>
+            </div>
+            <div class="stat-item">
+                <span>Your Choice:</span>
+                <span class="stat-value" id="statChoice">-</span>
+            </div>
+        </div>
+        <button id="continueBtn">Continue to Next Level</button>
+    </div>
+    
+    
+    <div id="finalEndingScreen">
+        <h1>Roots of Tomorrow</h1>
+        <div class="ending-content">
+            <p id="endingText"></p>
+        </div>
+        <div class="final-stats">
+            <div class="final-stat-item">
+                <span>Total Play Time:</span>
+                <span class="final-stat-value" id="finalTime">0:00</span>
+            </div>
+            <div class="final-stat-item">
+                <span>Levels Completed:</span>
+                <span class="final-stat-value" id="finalLevels">5/5</span>
+            </div>
+            <div class="final-stat-item">
+                <span>Balance Achieved:</span>
+                <span class="final-stat-value" id="finalBalance">Perfect</span>
+            </div>
+        </div>
+        <button id="restartBtn">Play Again</button>
+    </div>
+    
+    <!-- Wordle Puzzle Screen -->
+    <div id="wordlePuzzleScreen" style="position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 400; display: none; opacity: 0; transition: opacity 0.3s;">
+        <div style="max-width: 600px; margin: 100px auto; padding: 40px; text-align: center;">
+            <h2 style="font-family: 'Fredoka', sans-serif; font-size: 32px; color: #4ade80; margin-bottom: 20px;">🦦 Otter's Word Puzzle</h2>
+            <p id="wordlePuzzleHint" style="color: rgba(255,255,255,0.8); margin-bottom: 30px;">Guess the nature word!</p>
+            
+            <div id="wordleGrid" style="display: grid; grid-template-rows: repeat(6, 1fr); gap: 8px; margin: 30px auto; max-width: 350px;">
+                <!-- Wordle grid generated by JavaScript -->
+            </div>
+            
+            <div class="keyboard" style="margin-top: 30px;">
+                <div class="keyboard-row" style="display: flex; justify-content: center; margin-bottom: 8px;">
+                    <button class="wordle-key" data-key="Q" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Q</button>
+                    <button class="wordle-key" data-key="W" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">W</button>
+                    <button class="wordle-key" data-key="E" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">E</button>
+                    <button class="wordle-key" data-key="R" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">R</button>
+                    <button class="wordle-key" data-key="T" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">T</button>
+                    <button class="wordle-key" data-key="Y" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Y</button>
+                    <button class="wordle-key" data-key="U" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">U</button>
+                    <button class="wordle-key" data-key="I" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">I</button>
+                    <button class="wordle-key" data-key="O" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">O</button>
+                    <button class="wordle-key" data-key="P" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">P</button>
+                </div>
+                <div class="keyboard-row" style="display: flex; justify-content: center; margin-bottom: 8px;">
+                    <button class="wordle-key" data-key="A" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">A</button>
+                    <button class="wordle-key" data-key="S" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">S</button>
+                    <button class="wordle-key" data-key="D" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">D</button>
+                    <button class="wordle-key" data-key="F" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">F</button>
+                    <button class="wordle-key" data-key="G" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">G</button>
+                    <button class="wordle-key" data-key="H" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">H</button>
+                    <button class="wordle-key" data-key="J" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">J</button>
+                    <button class="wordle-key" data-key="K" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">K</button>
+                    <button class="wordle-key" data-key="L" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">L</button>
+                </div>
+                <div class="keyboard-row" style="display: flex; justify-content: center;">
+                    <button class="wordle-key" data-key="ENTER" style="padding: 12px; margin: 0 3px; min-width: 70px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">ENTER</button>
+                    <button class="wordle-key" data-key="Z" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Z</button>
+                    <button class="wordle-key" data-key="X" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">X</button>
+                    <button class="wordle-key" data-key="C" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">C</button>
+                    <button class="wordle-key" data-key="V" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">V</button>
+                    <button class="wordle-key" data-key="B" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">B</button>
+                    <button class="wordle-key" data-key="N" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">N</button>
+                    <button class="wordle-key" data-key="M" style="padding: 12px; margin: 0 3px; min-width: 40px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">M</button>
+                    <button class="wordle-key" data-key="BACKSPACE" style="padding: 12px; margin: 0 3px; min-width: 70px; background: #819c79; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">⌫</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Maze Puzzle Screen (for Fox) -->
+    <div id="mazePuzzleScreen" style="position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 400; display: none; opacity: 0; transition: opacity 0.3s;">
+        <div style="max-width: 700px; margin: 60px auto; padding: 40px; text-align: center;">
+            <h2 id="mazeTitle" style="font-family: 'Fredoka', sans-serif; font-size: 32px; color: #4ade80; margin-bottom: 20px;">🦊 Fox's Maze Challenge</h2>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 20px;">Navigate through the maze and collect all stars!</p>
+            
+            <div style="display: flex; justify-content: center; gap: 30px; margin-bottom: 20px;">
+                <div style="color: #fbbf24; font-size: 18px;">Items: <span id="mazeItemsCount">0</span> / <span id="mazeItemsTotal">3</span></div>
+            </div>
+            
+            <div id="mazeGridContainer" style="max-width: 600px; margin: 0 auto; background: #2d5a2d; padding: 10px; border-radius: 10px; border: 3px solid #4ade80;">
+                <div id="mazeGridInner" style="display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px;">
+                    <!-- Maze cells will be generated by JavaScript -->
+                </div>
+            </div>
+            
+            <p style="color: rgba(255,255,255,0.7); margin-top: 20px; font-size: 16px;">
+                <strong>Use Arrow Keys or WASD to move</strong><br>
+                <span style="font-size: 14px;">Collect all stars and reach the exit. Avoid the robots!</span>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Flappy Bird Screen (for Hawk) -->
+    <div id="flappyBirdScreen" style="position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 400; display: none; opacity: 0; transition: opacity 0.3s;">
+        <div style="max-width: 700px; margin: 60px auto; padding: 40px; text-align: center;">
+            <h2 id="flappyBirdTitle" style="font-family: 'Fredoka', sans-serif; font-size: 32px; color: #4ade80; margin-bottom: 20px;">🦅 Hawk's Flying Challenge</h2>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 20px;">Fly through the pipes! Collect <span id="flappyGoal">10</span> points to win!</p>
+            
+            <div style="display: flex; justify-content: center; gap: 30px; margin-bottom: 20px;">
+                <div style="color: #4ade80; font-size: 18px;">Score: <span id="flappyScore">0</span></div>
+            </div>
+            
+            <canvas id="flappyCanvas" width="400" height="600" style="border: 3px solid #4ade80; border-radius: 10px; background: linear-gradient(to bottom, #87CEEB, #E0F6FF);"></canvas>
+            
+            <p style="color: rgba(255,255,255,0.7); margin-top: 20px; font-size: 16px;">
+                <strong>Press SPACE, UP ARROW, or tap to flap</strong><br>
+                <span style="font-size: 14px;">Avoid the pipes and keep flying!</span>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Flappy Bird Game Over Screen -->
+    <div id="flappyGameOverScreen" style="position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 450; display: none; opacity: 0; transition: opacity 0.3s;">
+        <div style="max-width: 500px; margin: 200px auto; padding: 60px 40px; text-align: center; background: linear-gradient(135deg, #3a1a1a, #4a2020); border: 3px solid #ef4444; border-radius: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.8);">
+            <h1 style="font-family: 'Fredoka', sans-serif; font-size: 48px; color: #ef4444; margin-bottom: 20px;">💀 GAME OVER!</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 20px; margin-bottom: 40px;">You crashed!</p>
+            <button id="flappyRetryButton" style="padding: 18px 48px; background: linear-gradient(135deg, #ef4444, #dc2626); border: none; border-radius: 16px; color: white; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.4);">Try Again</button>
+        </div>
+    </div>
+    
+    <!-- Maze Game Over Screen -->
+    <div id="mazeGameOverScreen" style="position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 450; display: none; opacity: 0; transition: opacity 0.3s;">
+        <div style="max-width: 500px; margin: 200px auto; padding: 60px 40px; text-align: center; background: linear-gradient(135deg, #3a1a1a, #4a2020); border: 3px solid #ef4444; border-radius: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.8);">
+            <h1 style="font-family: 'Fredoka', sans-serif; font-size: 48px; color: #ef4444; margin-bottom: 20px;">💀 CAUGHT!</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 20px; margin-bottom: 40px;">A robot caught you!</p>
+            <button id="mazeRetryButton" style="padding: 18px 48px; background: linear-gradient(135deg, #ef4444, #dc2626); border: none; border-radius: 16px; color: white; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.4);">Try Again</button>
+        </div>
+    </div>
+    
+    <script>
+        // ===== COMPATIBILITY LAYER =====
+        // Create a mock lib object to replace Astrocade's missing APIs
+    // ===== MOCK LIBRARY =====
+    window.lib = {
+        getAsset: function(id) {
+            // Define your asset paths here - UPDATE THESE PATHS IF NEEDED
+            const assets = {
+                'fox_character': { type: 'image', url: 'assets/fox_character.webp' },
+                'otter_character': { type: 'image', url: 'assets/otter_character.webp' },
+                'hawk_character': { type: 'image', url: 'assets/hawk_character.webp' },
+                'forest_temple_background': { type: 'image', url: 'assets/forest_temple_background.webp' },
+                'stone_platform': { type: 'image', url: 'assets/stone_platform.webp' },
+                'metal_platform': { type: 'image', url: 'assets/metal_platform.webp' },
+                'memory_orb': { type: 'image', url: 'assets/memory_orb.webp' },
+                'water_valve': { type: 'image', url: 'assets/water_valve.webp' },
+                'ancient_mechanism': { type: 'image', url: 'assets/ancient_mechanism.webp' },
+                'aerial_mechanism': { type: 'image', url: 'assets/aerial_mechanism.webp' },
+                'sacred_tree_machine': { type: 'image', url: 'assets/sacred_tree_machine.webp' },
+                'water_pool': { type: 'image', url: 'assets/water_pool.webp' },
+                'glowing_mushrooms': { type: 'image', url: 'assets/glowing_mushrooms.webp' },
+                'hanging_vines': { type: 'image', url: 'assets/hanging_vines.webp' },
+                'dormant_robot': { type: 'image', url: 'assets/dormant_robot.webp' },
+                'character_switch_icon_fox': { type: 'image', url: 'assets/character_switch_icon_fox.webp' },
+                'character_switch_icon_otter': { type: 'image', url: 'assets/character_switch_icon_otter.webp' },
+                'character_switch_icon_hawk': { type: 'image', url: 'assets/character_switch_icon_hawk.webp' },
+                'ambient_forest': { type: 'audio', url: 'assets/ambient_forest.mp3' },
+                'character_footsteps': { type: 'audio', url: 'assets/character_footsteps.mp3' },
+                'character_switch_sound': { type: 'audio', url: 'assets/character_switch_sound.mp3' },
+                'memory_orb_collect': { type: 'audio', url: 'assets/memory_orb_collect.mp3' },
+                'mechanism_activate': { type: 'audio', url: 'assets/mechanism_activate.mp3' },
+                'water_flow': { type: 'audio', url: 'assets/water_flow.mp3' },
+                'otter_swim': { type: 'audio', url: 'assets/otter_swim.mp3' },
+                'hawk_glide': { type: 'audio', url: 'assets/hawk_glide.mp3' },
+                'background_music': { type: 'audio', url: 'assets/background_music.mp3', loop: true },
+                'puzzle_complete': { type: 'audio', url: 'assets/puzzle_complete.mp3' }
+            };
+            return assets[id] || null;
+        },
+        
+        log: function(message) {
+            console.log(message);
+        }
+    };
+
+    /* ==================================================
+     * ROOTS OF TOMORROW - Complete 5-Level Adventure
+     * [REST OF YOUR ORIGINAL SCRIPT CODE GOES HERE - NO CHANGES]
+     */
+        // Initialize global game config
+        window.gameConfig = {
+            currentLevel: 1,
+            collectedOrbs: [],
+            moralChoice: null,
+            levelsCompleted: [],
+            gameComplete: false,
+            totalPlayTime: 0,
+            lightingIntensity: 0.7
+        };
+
+        /* ==================================================
+         * ROOTS OF TOMORROW - Complete 5-Level Adventure
+         * 
+         * A narrative puzzle-platformer featuring three characters:
+         * - FOX (Lyra): Logic puzzles, pattern recognition, sequence solving
+         * - OTTER (Kai): Water flow control, hydraulic engineering, machine repair
+         * - HAWK (Eira): Aerial perspective, synchronization, pattern mapping
+         * 
+         * LEVEL PROGRESSION:
+         * 1. Whispering Forest - Rediscovery (Tide Logic)
+         * 2. Flooded Ruins - Adaptation (Flow Control)
+         * 3. Ember Canyons - Consequence (Thermal Regulation)
+         * 4. Frozen Peaks - Introspection (Wind Patterns)
+         * 5. The Cradle - Coexistence (System Synchrony)
+         * ==================================================
+         */
+
+        // ===== GLOBAL STATE =====
+        let canvas, ctx;
+        let currentMode = 'play';
+        let assetCache = {};
+        let gameStartTime = 0;
+        
+        const WORLD = {
+            WIDTH: 4000,
+            HEIGHT: 1280,
+            GRAVITY: 0.6,
+            FRICTION: 0.85
+        };
+        
+        // ===== LEVEL DATA =====
+        const LEVEL_DATA = {
+            1: {
+                name: "Whispering Forest",
+                subtitle: "Rediscovery",
+                theme: "nature-tech harmony",
+                description: "An ancient forest where nature still breathes, but strange machines hum beneath the roots.",
+                intro: "In a world where nature and technology teeter on the brink of collapse, three heroes emerge to restore balance. Guide the clever Fox, inventive Otter, and perceptive Hawk through an ancient sanctuary where machines and forests intertwine. Each character has a unique puzzle to solve!",
+                platforms: [
+                    {id:"p1",x:0,y:1050,width:600,type:"stone"},
+                    {id:"p2",x:550,y:980,width:350,type:"stone"},
+                    {id:"p3",x:950,y:920,width:300,type:"metal"},
+                    {id:"p4",x:1300,y:860,width:300,type:"stone"},
+                    {id:"p5",x:1650,y:800,width:350,type:"metal"},
+                    {id:"p6",x:2050,y:750,width:300,type:"stone"},
+                    {id:"p7",x:2400,y:700,width:300,type:"metal"},
+                    {id:"p8",x:2750,y:760,width:350,type:"stone"},
+                    {id:"p9",x:3150,y:820,width:300,type:"metal"},
+                    {id:"p10",x:3500,y:880,width:500,type:"stone"}
+                ],
+                memoryOrbs: [
+                    {id:"orb1",x:350,y:950,story:"Long ago, this sanctuary was a place where nature and technology lived in harmony. The ancient builders understood that balance was the key to prosperity."},
+                    {id:"orb2",x:750,y:890,story:"The great machines were designed to nurture the forest, not dominate it. Water flowed through channels that fed both circuits and roots alike."},
+                    {id:"orb3",x:1450,y:790,story:"When the balance was broken, the machines fell silent. The forest began to reclaim what was once shared, wrapping metal in moss and vine."},
+                    {id:"orb4",x:2200,y:680,story:"The sacred tree grew through the heart of the greatest machine, a symbol of nature's resilience and technology's fragility when separated."},
+                    {id:"orb5",x:3300,y:750,story:"Now you stand at the crossroads. Will you restore the old ways, or forge a new path? The choice will echo through the roots of tomorrow."}
+                ],
+                puzzles: {
+                    otter: {id:"otter_puzzle",x:1200,y:850, solved: false},
+                    fox: {id:"fox_puzzle",x:2000,y:750,hint:"Navigate the ancient pathways", solved: false},
+                    hawk: {id:"hawk_puzzle",x:2800,y:700,hint:"See the pattern from above", solved: false}
+                },
+                waterSources: [{id:"w1",x:650,y:850,width:300,level:0.3},{id:"w2",x:1700,y:750,width:250,level:0.3}]
+            },
+            2: {
+                name: "Flooded Ruins",
+                subtitle: "Adaptation",
+                theme: "underwater city",
+                description: "A drowned coastal city where tides shift and machines corrode underwater.",
+                intro: "The tides rise and fall in this submerged metropolis. Ancient water systems lie dormant, waiting for skilled hands to restore the flow. ⚠️ WARNING: Falling debris from crumbling buildings will rain down! Watch for warning signs and dodge the obstacles. You have 3 lives!",
+                platforms: [
+                    {id:"p1",x:0,y:1100,width:450,type:"stone"},
+                    {id:"p2",x:550,y:1020,width:250,type:"metal"},
+                    {id:"p3",x:900,y:960,width:200,type:"stone"},
+                    {id:"p4",x:1200,y:900,width:250,type:"metal"},
+                    {id:"p5",x:1550,y:840,width:200,type:"stone"},
+                    {id:"p6",x:1850,y:780,width:250,type:"metal"},
+                    {id:"p7",x:2200,y:720,width:200,type:"stone"},
+                    {id:"p8",x:2500,y:660,width:250,type:"metal"},
+                    {id:"p9",x:2850,y:720,width:200,type:"stone"},
+                    {id:"p10",x:3150,y:800,width:250,type:"metal"},
+                    {id:"p11",x:3500,y:880,width:300,type:"stone"},
+                    {id:"p12",x:3900,y:960,width:100,type:"metal"}
+                ],
+                memoryOrbs: [
+                    {id:"orb1",x:400,y:1000,story:"This city once thrived on the harmony between land and sea. The Flow Reactors maintained perfect balance, neither too much nor too little."},
+                    {id:"orb2",x:1050,y:880,story:"When the reactors failed, the waters rose unchecked. Buildings became reefs, streets became channels, and the people fled to higher ground."},
+                    {id:"orb3",x:1700,y:760,story:"The coral grew through the machinery, creating a new kind of ecosystem—neither fully natural nor fully artificial, but something in between."},
+                    {id:"orb4",x:2350,y:640,story:"The tide system still functions, a testament to the builders' skill. It waits patiently for someone to understand its rhythm once more."},
+                    {id:"orb5",x:2950,y:700,story:"Restoration is possible, but it requires patience. The water remembers its old paths and will flow again if guided with care."},
+                    {id:"orb6",x:3400,y:860,story:"The deeper you go, the more you understand: water is not just a resource, it is a teacher of adaptation and flow."}
+                ],
+                puzzles: {
+                    otter: {id:"otter_puzzle",x:1400,y:820, solved: false},
+                    fox: {id:"fox_puzzle",x:2100,y:640,hint:"Find the path through the ruins", solved: false},
+                    hawk: {id:"hawk_puzzle",x:3000,y:740,hint:"Survey the flooded city", solved: false}
+                },
+                waterSources: [{id:"w1",x:700,y:800,width:400,level:0.6},{id:"w2",x:1600,y:750,width:350,level:0.6},{id:"w3",x:2700,y:650,width:300,level:0.6}],
+                tideSystem: {active:true,period:60000,amplitude:100}
+            }
+            // Additional levels can be added here...
+        };
+        
+        const CHAR_STATS = {
+            fox: {
+                speed: 6,
+                jumpForce: 13,
+                color: '#C2410C',
+                ability: 'Pattern Recognition'
+            },
+            otter: {
+                speed: 5,
+                jumpForce: 11,
+                swimSpeed: 7,
+                color: '#0D9488',
+                ability: 'Flow Control'
+            },
+            hawk: {
+                speed: 5.5,
+                jumpForce: 14,
+                glideSpeed: 3,
+                color: '#7E22CE',
+                ability: 'Aerial View'
+            }
+        };
+        
+        let gameState = {
+            currentCharacter: 'fox',
+            characters: {
+                fox: { x: 100, y: 900, vx: 0, vy: 0, grounded: false, facingRight: true },
+                otter: { x: 150, y: 900, vx: 0, vy: 0, grounded: false, facingRight: true, swimming: false },
+                hawk: { x: 200, y: 900, vx: 0, vy: 0, grounded: false, facingRight: true, gliding: false }
+            },
+            camera: { x: 0, y: 0, targetX: 0, targetY: 0 },
+            input: { left: false, right: false, jump: false, action: false, jumpPressed: false },
+            nearbyInteractable: null,
+            paused: false,
+            puzzleState: {
+                puzzlesSolved: []
+            },
+            fallingObstacles: [],
+            obstacleSpawnTimer: 0,
+            lives: 3
+        };
+        
+        // ===== PUZZLE MINI-GAME STATES =====
+        let wordleState = {
+            active: false,
+            currentPuzzle: null,
+            targetWord: '',
+            currentRow: 0,
+            currentCol: 0,
+            guesses: [],
+            gameOver: false
+        };
+        
+        let mazeState = {
+            active: false,
+            currentPuzzle: null,
+            playerPos: {x: 1, y: 1},
+            itemsCollected: 0,
+            itemsTotal: 3,
+            items: [],
+            robots: [],
+            exitPos: {x: 13, y: 13},
+            mazeGrid: []
+        };
+        
+        let flappyState = {
+            active: false,
+            currentPuzzle: null,
+            canvas: null,
+            ctx: null,
+            bird: {x: 100, y: 250, velocity: 0, radius: 20},
+            pipes: [],
+            score: 0,
+            goalScore: 10,
+            gameOver: false,
+            pipeGap: 150,
+            pipeWidth: 60,
+            pipeSpeed: 3,
+            gravity: 0.5,
+            flapPower: -8,
+            frameCount: 0
+        };
+        
+        // Nature-themed word lists for Wordle puzzles with hints
+        const WORDLE_WORDS = {
+            1: [
+                {word: 'ROOTS', hint: 'The foundation of tomorrow'},
+                {word: 'PLANT', hint: 'Life that grows from soil'},
+                {word: 'TREES', hint: 'Giants of the forest'},
+                {word: 'EARTH', hint: 'The ground beneath us'},
+                {word: 'BLOOM', hint: 'When flowers open'}
+            ],
+            2: [
+                {word: 'WATER', hint: 'The source of all life'},
+                {word: 'OCEAN', hint: 'Vast body of salt water'},
+                {word: 'RIVER', hint: 'Flowing body of water'},
+                {word: 'TIDAL', hint: 'Rising and falling with the moon'}
+            ]
+        };
+        
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        
+        // ===== ASSET LOADING =====
+        function preloadAssets(assetIds) {
+            const promises = assetIds.map(id => {
+                return new Promise((resolve) => {
+                    const assetInfo = lib.getAsset(id);
+                    if (!assetInfo) {
+                        console.log('Asset not found: ' + id);
+                        resolve();
+                        return;
+                    }
+                    
+                    if (assetInfo.type === 'audio') {
+                        // For audio, we'll just resolve since we don't have actual audio files
+                        resolve();
+                    } else {
+                        const img = new Image();
+                        img.onload = () => {
+                            assetCache[id] = { img, info: assetInfo };
+                            resolve();
+                        };
+                        img.onerror = () => {
+                            console.log('Failed to load image: ' + id);
+                            resolve();
+                        };
+                        img.src = assetInfo.url;
+                    }
+                });
+            });
+            
+            return Promise.all(promises);
+        }
+        
+        // ===== INITIALIZATION =====
+        function initCanvas() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        function initGameState() {
+            // Initialize game start time
+            if (!gameStartTime) {
+                gameStartTime = Date.now();
+            }
+            
+            // Load current level or start at level 1
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            loadLevel(currentLevel);
+            
+            switchCharacter('fox');
+        }
+        
+        // ===== UI FUNCTIONS =====
+        function updateOrbCounter() {
+            const collected = window.gameConfig.collectedOrbs.length;
+            const total = window.gameConfig.memoryOrbs.length;
+            document.getElementById('orbCount').textContent = `${collected}/${total}`;
+            updateProgressBar();
+        }
+        
+        function updateProgressBar() {
+            if (!window.gameConfig.memoryOrbs || !window.gameConfig.puzzles) return;
+            
+            const totalTasks = window.gameConfig.memoryOrbs.length + 3; // 3 puzzles per level
+            const completedTasks = window.gameConfig.collectedOrbs.length + gameState.puzzleState.puzzlesSolved.length;
+            
+            const progress = Math.floor((completedTasks / totalTasks) * 100);
+            
+            document.getElementById('progressText').textContent = progress + '%';
+            document.getElementById('progressFillInner').style.width = progress + '%';
+            
+            if (progress === 100) {
+                document.getElementById('progressText').style.color = '#4ade80';
+                document.getElementById('progressText').textContent = '100% ✓';
+            }
+        }
+        
+        function showStoryDrawer(text) {
+            gameState.paused = true;
+            document.getElementById('storyText').textContent = text;
+            document.getElementById('drawerBackdrop').style.opacity = '1';
+            document.getElementById('drawerBackdrop').style.pointerEvents = 'auto';
+            document.getElementById('storyDrawer').classList.add('visible');
+        }
+        
+        function closeStoryDrawer() {
+            document.getElementById('drawerBackdrop').style.opacity = '0';
+            document.getElementById('drawerBackdrop').style.pointerEvents = 'none';
+            document.getElementById('storyDrawer').classList.remove('visible');
+            gameState.paused = false;
+        }
+        
+        function showChoicePanel() {
+            console.log('🎯 SHOWING CHOICE PANEL - Starting...');
+            gameState.paused = true;
+            
+            const text = "The ancient machine pulses with dormant energy, while the sacred tree radiates life. Your choice will determine the future of this sanctuary. Will you restore technology's order, or embrace nature's wild growth?";
+            document.getElementById('choiceText').textContent = text;
+            
+            const backdrop = document.getElementById('choiceBackdrop');
+            const panel = document.getElementById('choicePanel');
+            
+            console.log('Backdrop element: ' + (backdrop ? 'found' : 'NOT FOUND'));
+            console.log('Panel element: ' + (panel ? 'found' : 'NOT FOUND'));
+            
+            // Force display and visibility with proper z-index
+            backdrop.style.display = 'block';
+            backdrop.style.zIndex = '299';
+            panel.style.display = 'block';
+            panel.style.zIndex = '300';
+            
+            // Add visible class after a tiny delay to trigger transition
+            setTimeout(() => {
+                backdrop.style.opacity = '1';
+                panel.style.opacity = '1';
+                console.log('✅ Choice panel visible! Backdrop opacity: ' + backdrop.style.opacity + ', Panel opacity: ' + panel.style.opacity);
+            }, 50);
+        }
+        
+        function closeChoicePanel() {
+            document.getElementById('choiceBackdrop').style.opacity = '0';
+            document.getElementById('choicePanel').style.opacity = '0';
+            
+            // Hide after transition
+            setTimeout(() => {
+                document.getElementById('choiceBackdrop').style.display = 'none';
+                document.getElementById('choicePanel').style.display = 'none';
+            }, 500);
+            
+            gameState.paused = false;
+        }
+        
+        function updateActionButton() {
+            const btn = document.getElementById('actionButton');
+            if (gameState.nearbyInteractable && currentMode === 'play') {
+                btn.classList.remove('hidden');
+                const obj = gameState.nearbyInteractable;
+                if (obj.type === 'memoryOrb') {
+                    btn.textContent = '✨ PRESS R';
+                    btn.style.background = 'linear-gradient(135deg, #60a5fa, #3b82f6)';
+                } else if (obj.type === 'puzzle') {
+                    const canUse = gameState.currentCharacter === obj.character;
+                    if (canUse) {
+                        const emoji = obj.character === 'fox' ? '🦊' : (obj.character === 'otter' ? '🦦' : '🦅');
+                        btn.textContent = emoji + ' ACTIVATE';
+                        btn.style.background = obj.character === 'fox' ? 
+                            'linear-gradient(135deg, #C2410C, #9a3412)' : 
+                            (obj.character === 'otter' ? 'linear-gradient(135deg, #0D9488, #0f766e)' : 
+                            'linear-gradient(135deg, #7E22CE, #6b21a8)');
+                    } else {
+                        const charName = obj.character.toUpperCase();
+                        btn.textContent = '🔒 NEED ' + charName;
+                        btn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                    }
+                } else {
+                    btn.textContent = 'PRESS R';
+                    btn.style.background = 'linear-gradient(135deg, var(--color-primary), var(--color-primary-hover))';
+                }
+            } else {
+                btn.classList.add('hidden');
+                btn.style.background = 'linear-gradient(135deg, var(--color-primary), var(--color-primary-hover))';
+            }
+        }
+        
+        // ===== INPUT SETUP =====
+        function setupInput() {
+            if (isMobile) {
+                setupTouchControls();
+            } else {
+                setupKeyboardControls();
+            }
+            
+            setupCharacterButtons();
+            setupUIButtons();
+        }
+        
+        function setupTouchControls() {
+            document.getElementById('joystickContainer').style.display = 'block';
+            document.getElementById('actionButton').style.display = 'flex';
+            
+            const container = document.getElementById('joystickContainer');
+            const stick = document.getElementById('joystickStick');
+            let active = false;
+            let startPos = { x: 0, y: 0 };
+            
+            container.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                active = true;
+                const rect = container.getBoundingClientRect();
+                startPos.x = rect.left + rect.width / 2;
+                startPos.y = rect.top + rect.height / 2;
+            });
+            
+            container.addEventListener('touchmove', (e) => {
+                if (!active) return;
+                e.preventDefault();
+                
+                const touch = e.touches[0];
+                const dx = touch.clientX - startPos.x;
+                const dy = touch.clientY - startPos.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const maxDistance = 45;
+                
+                const clampedDistance = Math.min(distance, maxDistance);
+                const angle = Math.atan2(dy, dx);
+                
+                const stickX = Math.cos(angle) * clampedDistance;
+                const stickY = Math.sin(angle) * clampedDistance;
+                
+                stick.style.transform = `translate(calc(-50% + ${stickX}px), calc(-50% + ${stickY}px))`;
+                
+                gameState.input.left = dx < -15;
+                gameState.input.right = dx > 15;
+                
+                if (dy < -25 && !gameState.input.jumpPressed) {
+                    gameState.input.jump = true;
+                    gameState.input.jumpPressed = true;
+                }
+            });
+            
+            container.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                active = false;
+                stick.style.transform = 'translate(-50%, -50%)';
+                gameState.input.left = false;
+                gameState.input.right = false;
+                gameState.input.jumpPressed = false;
+            });
+            
+            // Action button - handle both touch and click
+            const actionBtn = document.getElementById('actionButton');
+            
+            actionBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleAction();
+            });
+            
+            actionBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleAction();
+            });
+        }
+        
+        function setupKeyboardControls() {
+            document.getElementById('joystickContainer').style.display = 'none';
+            document.getElementById('actionButton').style.display = 'none';
+            
+            document.addEventListener('keydown', (e) => {
+                // Allow R key even when paused (for puzzles)
+                if (e.key.toLowerCase() === 'r' || e.key.toLowerCase() === 'e' || e.key.toLowerCase() === 'f') {
+                    e.preventDefault();
+                    console.log('🎮 Action key pressed: ' + e.key);
+                    handleAction();
+                    return;
+                }
+                
+                // Block other keys when paused
+                if (gameState.paused) return;
+                
+                switch(e.key.toLowerCase()) {
+                    case 'arrowleft':
+                    case 'a':
+                        gameState.input.left = true;
+                        break;
+                    case 'arrowright':
+                    case 'd':
+                        gameState.input.right = true;
+                        break;
+                    case 'arrowup':
+                    case 'w':
+                    case ' ':
+                        if (!gameState.input.jumpPressed) {
+                            gameState.input.jump = true;
+                            gameState.input.jumpPressed = true;
+                        }
+                        break;
+                    case '1':
+                        switchCharacter('fox');
+                        break;
+                    case '2':
+                        switchCharacter('otter');
+                        break;
+                    case '3':
+                        switchCharacter('hawk');
+                        break;
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                switch(e.key.toLowerCase()) {
+                    case 'arrowleft':
+                    case 'a':
+                        gameState.input.left = false;
+                        break;
+                    case 'arrowright':
+                    case 'd':
+                        gameState.input.right = false;
+                        break;
+                    case 'arrowup':
+                    case 'w':
+                    case ' ':
+                        gameState.input.jump = false;
+                        gameState.input.jumpPressed = false;
+                        break;
+                }
+            });
+        }
+        
+        function setupCharacterButtons() {
+            document.querySelectorAll('.char-button').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const char = btn.dataset.character;
+                    switchCharacter(char);
+                });
+            });
+        }
+        
+        function setupUIButtons() {
+            // Splash screen button
+            document.getElementById('splashPlayButton').addEventListener('click', showStoryScreen);
+            
+            // Start screen button
+            document.getElementById('playButton').addEventListener('click', startGame);
+            
+            document.getElementById('storyCloseBtn').addEventListener('click', closeStoryDrawer);
+            document.getElementById('drawerBackdrop').addEventListener('click', closeStoryDrawer);
+            
+            document.querySelectorAll('.choice-button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const choice = btn.dataset.choice;
+                    makeChoice(choice);
+                });
+            });
+            
+            document.getElementById('continueBtn').addEventListener('click', () => {
+                completeLevel();
+            });
+            
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                restartGame();
+            });
+            
+            document.getElementById('flappyRetryButton').addEventListener('click', () => {
+                resetFlappyBird();
+            });
+            
+            document.getElementById('mazeRetryButton').addEventListener('click', () => {
+                hideMazeGameOver();
+                generateMazeGrid();
+                renderMazeGrid();
+            });
+        }
+        
+        function showStoryScreen() {
+            document.getElementById('splashScreen').classList.remove('visible');
+            setTimeout(() => {
+                document.getElementById('startScreen').classList.add('visible');
+            }, 300);
+        }
+        
+        function startGame() {
+            document.getElementById('startScreen').classList.remove('visible');
+            gameState.paused = false;
+        }
+
+        
+        // ===== CHARACTER SWITCHING =====
+        function switchCharacter(character) {
+            if (currentMode !== 'play') return;
+            
+            gameState.currentCharacter = character;
+            
+            document.querySelectorAll('.char-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-character="${character}"]`).classList.add('active');
+        }
+        
+        // ===== ACTION HANDLING =====
+        function handleAction() {
+            console.log('🎮 handleAction called');
+            console.log('   Mode: ' + currentMode);
+            console.log('   Paused: ' + gameState.paused);
+            console.log('   Nearby object: ' + (gameState.nearbyInteractable ? gameState.nearbyInteractable.type + ' ' + gameState.nearbyInteractable.id : 'none'));
+            
+            if (currentMode !== 'play') {
+                console.log('❌ Not in play mode');
+                return;
+            }
+            
+            // Allow action even if paused for puzzle screens
+            if (gameState.paused && !wordleState.active && !mazeState.active && !flappyState.active) {
+                console.log('❌ Game is paused and no puzzle active');
+                return;
+            }
+            
+            const obj = gameState.nearbyInteractable;
+            if (!obj) {
+                console.log('❌ No nearby interactable object');
+                return;
+            }
+            
+            const char = gameState.currentCharacter;
+            console.log('   Current character: ' + char);
+            
+            if (obj.type === 'memoryOrb' && !obj.collected) {
+                console.log('✅ Collecting memory orb');
+                collectMemoryOrb(obj);
+            } else if (obj.type === 'puzzle') {
+                console.log('🎮 Puzzle interaction - checking character');
+                console.log('   Required character: ' + obj.character);
+                console.log('   Puzzle type: ' + obj.puzzleType);
+                
+                if (char === obj.character) {
+                    console.log('✅ Correct character for puzzle!');
+                    
+                    // Pause game IMMEDIATELY before showing puzzle
+                    gameState.paused = true;
+                    
+                    if (obj.puzzleType === 'wordle') {
+                        setTimeout(() => showWordlePuzzle(obj), 100);
+                    } else if (obj.puzzleType === 'flappy') {
+                        setTimeout(() => showFlappyBird(obj), 100);
+                    } else {
+                        setTimeout(() => showMazePuzzle(obj), 100);
+                    }
+                } else {
+                    console.log('❌ Wrong character for puzzle (need ' + obj.character + ', have ' + char + ')');
+                }
+            }
+        }
+        
+        function collectMemoryOrb(orb) {
+            // Mark as collected in the orb object itself
+            orb.collected = true;
+            
+            // Also mark in the config array
+            const configOrb = window.gameConfig.memoryOrbs.find(o => o.id === orb.id);
+            if (configOrb) {
+                configOrb.collected = true;
+            }
+            
+            // Add to collected list
+            if (!window.gameConfig.collectedOrbs.includes(orb.id)) {
+                window.gameConfig.collectedOrbs.push(orb.id);
+            }
+            
+            updateOrbCounter();
+            showStoryDrawer(orb.story);
+            
+            // Check if all orbs collected
+            if (window.gameConfig.collectedOrbs.length === window.gameConfig.memoryOrbs.length) {
+                checkPuzzleCompletion();
+            }
+        }
+        
+        function checkPuzzleCompletion() {
+            if (!window.gameConfig.memoryOrbs || !window.gameConfig.puzzles) return;
+            
+            // Check all orbs collected
+            const allOrbs = window.gameConfig.collectedOrbs.length === window.gameConfig.memoryOrbs.length;
+            
+            // Check all 3 puzzles solved
+            const allPuzzles = gameState.puzzleState.puzzlesSolved.length === 3;
+            
+            // Calculate progress
+            const totalTasks = window.gameConfig.memoryOrbs.length + 3;
+            const completedTasks = window.gameConfig.collectedOrbs.length + gameState.puzzleState.puzzlesSolved.length;
+            const progress = Math.floor((completedTasks / totalTasks) * 100);
+            
+            // Log progress
+            console.log(`Progress: ${completedTasks}/${totalTasks} (${progress}%) - Orbs: ${window.gameConfig.collectedOrbs.length}/${window.gameConfig.memoryOrbs.length}, Puzzles: ${gameState.puzzleState.puzzlesSolved.length}/3`);
+            
+            // When 100% complete, show choice panel immediately
+            if (allOrbs && allPuzzles && !window.gameConfig.moralChoice) {
+                console.log('🎉 LEVEL COMPLETE! All puzzles solved! Opening choice panel...');
+                
+                // Small delay to let the last action complete visually
+                setTimeout(() => {
+                    showChoicePanel();
+                }, 500);
+            }
+        }
+        
+        // ===== WORDLE PUZZLE SYSTEM =====
+        function showWordlePuzzle(puzzle) {
+            console.log('🎮 Starting Wordle puzzle for: ' + puzzle.id);
+            
+            // IMPORTANT: Pause game and stop all game input
+            gameState.paused = true;
+            wordleState.active = true;
+            wordleState.currentPuzzle = puzzle;
+            wordleState.currentRow = 0;
+            wordleState.currentCol = 0;
+            wordleState.guesses = [];
+            wordleState.gameOver = false;
+            
+            // Select a random word from the level's word list
+            const levelNum = window.gameConfig.currentLevel || 1;
+            const words = WORDLE_WORDS[levelNum] || WORDLE_WORDS[1];
+            const selectedWord = words[Math.floor(Math.random() * words.length)];
+            wordleState.targetWord = selectedWord.word;
+            wordleState.currentHint = selectedWord.hint;
+            
+            // Clear any existing input
+            gameState.input = { left: false, right: false, jump: false, action: false, jumpPressed: false };
+            
+            // Initialize grid - determine word length based on level
+            const wordLength = levelNum === 2 ? 6 : 5;
+            wordleState.wordLength = wordLength;
+            
+            const grid = document.getElementById('wordleGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const row = document.createElement('div');
+                row.className = 'wordle-row';
+                row.style.gridTemplateColumns = `repeat(${wordLength}, 1fr)`;
+                for (let j = 0; j < wordLength; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'wordle-cell';
+                    cell.id = `wordle-cell-${i}-${j}`;
+                    row.appendChild(cell);
+                }
+                grid.appendChild(row);
+            }
+            
+            // Update hint text in the UI
+            const hintElement = document.querySelector('#wordlePuzzleScreen p');
+            if (hintElement) {
+                hintElement.textContent = '💡 Hint: ' + wordleState.currentHint;
+            }
+            
+            // Setup keyboard listeners BEFORE showing screen
+            setupWordleKeyboard();
+            
+            // Show screen with proper display and opacity
+            const screen = document.getElementById('wordlePuzzleScreen');
+            screen.style.display = 'block';
+            setTimeout(() => {
+                screen.style.opacity = '1';
+                console.log('✅ Wordle screen visible! Target word: ' + wordleState.targetWord + ' | Hint: ' + puzzle.hint);
+            }, 50);
+        }
+        
+        function setupWordleKeyboard() {
+            // Remove old listeners by cloning buttons
+            document.querySelectorAll('.wordle-key').forEach(key => {
+                const newKey = key.cloneNode(true);
+                key.parentNode.replaceChild(newKey, key);
+            });
+            
+            // Add new click listeners
+            document.querySelectorAll('.wordle-key').forEach(key => {
+                key.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleWordleKey(key.dataset.key);
+                });
+            });
+            
+            // Remove any existing keyboard handler
+            if (window.wordleKeyHandler) {
+                document.removeEventListener('keydown', window.wordleKeyHandler);
+            }
+            
+            // Physical keyboard handler
+            window.wordleKeyHandler = (e) => {
+                if (!wordleState.active) {
+                    document.removeEventListener('keydown', window.wordleKeyHandler);
+                    window.wordleKeyHandler = null;
+                    return;
+                }
+                
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (e.key === 'Enter') {
+                    handleWordleKey('ENTER');
+                } else if (e.key === 'Backspace') {
+                    handleWordleKey('BACKSPACE');
+                } else if (/^[A-Za-z]$/.test(e.key)) {
+                    handleWordleKey(e.key.toUpperCase());
+                }
+            };
+            
+            document.addEventListener('keydown', window.wordleKeyHandler);
+            console.log('🎮 Wordle keyboard controls activated!');
+        }
+        
+        function handleWordleKey(key) {
+            if (wordleState.gameOver) return;
+            
+            const wordLength = wordleState.wordLength || 5;
+            
+            if (key === 'ENTER') {
+                submitWordleGuess();
+            } else if (key === 'BACKSPACE') {
+                if (wordleState.currentCol > 0) {
+                    wordleState.currentCol--;
+                    const cell = document.getElementById(`wordle-cell-${wordleState.currentRow}-${wordleState.currentCol}`);
+                    if (cell) cell.textContent = '';
+                }
+            } else if (wordleState.currentCol < wordLength) {
+                const cell = document.getElementById(`wordle-cell-${wordleState.currentRow}-${wordleState.currentCol}`);
+                if (cell) {
+                    cell.textContent = key;
+                    wordleState.currentCol++;
+                }
+            }
+        }
+        
+        function submitWordleGuess() {
+            const wordLength = wordleState.wordLength || 5;
+            if (wordleState.currentCol !== wordLength) return;
+            
+            // Get the guess
+            let guess = '';
+            for (let i = 0; i < wordLength; i++) {
+                const cell = document.getElementById(`wordle-cell-${wordleState.currentRow}-${i}`);
+                guess += cell.textContent;
+            }
+            
+            // Evaluate guess
+            const target = wordleState.targetWord;
+            const targetLetters = target.split('');
+            const guessLetters = guess.split('');
+            const evaluation = [];
+            
+            // First pass: mark correct letters
+            for (let i = 0; i < wordLength; i++) {
+                if (guessLetters[i] === targetLetters[i]) {
+                    evaluation[i] = 'correct';
+                    targetLetters[i] = null;
+                }
+            }
+            
+            // Second pass: mark present letters
+            for (let i = 0; i < wordLength; i++) {
+                if (evaluation[i] === 'correct') continue;
+                
+                const index = targetLetters.indexOf(guessLetters[i]);
+                if (index !== -1) {
+                    evaluation[i] = 'present';
+                    targetLetters[index] = null;
+                } else {
+                    evaluation[i] = 'absent';
+                }
+            }
+            
+            // Update cells with colors
+            for (let i = 0; i < wordLength; i++) {
+                const cell = document.getElementById(`wordle-cell-${wordleState.currentRow}-${i}`);
+                if (cell) {
+                    cell.classList.add(evaluation[i]);
+                }
+            }
+            
+            // Check for win
+            if (guess === target) {
+                wordleState.gameOver = true;
+                setTimeout(() => {
+                    closeWordlePuzzle(true);
+                }, 1000);
+                return;
+            }
+            
+            // Move to next row
+            wordleState.currentRow++;
+            wordleState.currentCol = 0;
+            
+            // Check for game over
+            if (wordleState.currentRow === 6) {
+                wordleState.gameOver = true;
+                setTimeout(() => {
+                    alert(`The word was ${target}. Try again!`);
+                    closeWordlePuzzle(false);
+                }, 500);
+            }
+        }
+        
+        function closeWordlePuzzle(success) {
+            console.log('🎮 Closing Wordle puzzle. Success: ' + success);
+            
+            // Remove keyboard handler
+            if (window.wordleKeyHandler) {
+                document.removeEventListener('keydown', window.wordleKeyHandler);
+                window.wordleKeyHandler = null;
+            }
+            
+            const screen = document.getElementById('wordlePuzzleScreen');
+            screen.style.opacity = '0';
+            setTimeout(() => {
+                screen.style.display = 'none';
+            }, 300);
+            wordleState.active = false;
+            
+            // Clear input state
+            gameState.input = { left: false, right: false, jump: false, action: false, jumpPressed: false };
+            
+            // Unpause game after transition
+            setTimeout(() => {
+                gameState.paused = false;
+                console.log('🎮 Game unpaused, controls restored');
+            }, 300);
+            
+            if (success && wordleState.currentPuzzle) {
+                // Mark puzzle as solved
+                const puzzle = wordleState.currentPuzzle;
+                const configPuzzle = window.gameConfig.puzzles[puzzle.character];
+                if (configPuzzle) {
+                    configPuzzle.solved = true;
+                }
+                
+                if (!gameState.puzzleState.puzzlesSolved.includes(puzzle.id)) {
+                    gameState.puzzleState.puzzlesSolved.push(puzzle.id);
+                }
+                
+                // 🎉 TRIGGER CONFETTI CELEBRATION!
+                triggerConfetti('otter');
+                
+                console.log('✅ Puzzle ' + puzzle.id + ' solved via Wordle!');
+                updateProgressBar();
+                checkPuzzleCompletion();
+            }
+        }
+        
+        // ===== MAZE PUZZLE SYSTEM =====
+        function showMazePuzzle(puzzle) {
+            console.log('🎮 Starting maze puzzle for: ' + puzzle.id);
+            console.log('   Character: ' + puzzle.character);
+            
+            // IMPORTANT: Pause game and stop all game input
+            gameState.paused = true;
+            mazeState.active = true;
+            mazeState.currentPuzzle = puzzle;
+            mazeState.playerPos = {x: 1, y: 1};
+            mazeState.itemsCollected = 0;
+            mazeState.itemsTotal = 3;
+            
+            // Clear any existing input
+            gameState.input = { left: false, right: false, jump: false, action: false, jumpPressed: false };
+            
+            // Generate maze
+            generateMazeGrid();
+            
+            // Update UI elements
+            document.getElementById('mazeItemsCount').textContent = '0';
+            document.getElementById('mazeItemsTotal').textContent = mazeState.itemsTotal;
+            
+            // Update title based on character
+            const screen = document.getElementById('mazePuzzleScreen');
+            const title = screen.querySelector('h2');
+            if (puzzle.character === 'fox') {
+                title.textContent = '🦊 Fox\'s Maze Challenge';
+            } else {
+                title.textContent = '🦅 Hawk\'s Maze Challenge';
+            }
+            
+            // Setup keyboard controls BEFORE showing screen
+            setupMazeKeyboard();
+            
+            // Render maze
+            renderMazeGrid();
+            
+            // Show screen with proper display and opacity
+            screen.style.display = 'block';
+            setTimeout(() => {
+                screen.style.opacity = '1';
+                console.log('✅ Maze puzzle screen visible!');
+            }, 50);
+        }
+        
+        function generateMazeGrid() {
+            // Create 15x15 maze
+            const grid = [];
+            for (let y = 0; y < 15; y++) {
+                const row = [];
+                for (let x = 0; x < 15; x++) {
+                    // Walls on edges and in pattern
+                    if (x === 0 || y === 0 || x === 14 || y === 14 ||
+                        (x % 2 === 0 && y % 2 === 0 && Math.random() < 0.6)) {
+                        row.push('wall');
+                    } else {
+                        row.push('path');
+                    }
+                }
+                grid.push(row);
+            }
+            
+            // Ensure start and exit are paths
+            grid[1][1] = 'path';
+            grid[13][13] = 'path';
+            
+            mazeState.mazeGrid = grid;
+            mazeState.exitPos = {x: 13, y: 13};
+            
+            // Place items
+            mazeState.items = [];
+            for (let i = 0; i < mazeState.itemsTotal; i++) {
+                let x, y;
+                do {
+                    x = Math.floor(Math.random() * 13) + 1;
+                    y = Math.floor(Math.random() * 13) + 1;
+                } while (grid[y][x] !== 'path' || 
+                        (x === 1 && y === 1) || 
+                        (x === 13 && y === 13) ||
+                        mazeState.items.some(item => item.x === x && item.y === y));
+                
+                mazeState.items.push({x, y});
+            }
+            
+            // Place robots
+            mazeState.robots = [];
+            const numRobots = 2 + (window.gameConfig.currentLevel || 1);
+            for (let i = 0; i < numRobots; i++) {
+                let x, y;
+                do {
+                    x = Math.floor(Math.random() * 13) + 1;
+                    y = Math.floor(Math.random() * 13) + 1;
+                } while (grid[y][x] !== 'path' ||
+                        (x === 1 && y === 1) ||
+                        (x === 13 && y === 13) ||
+                        mazeState.robots.some(r => r.x === x && r.y === y) ||
+                        mazeState.items.some(item => item.x === x && item.y === y));
+                
+                mazeState.robots.push({x, y, dir: Math.random() < 0.5 ? 'h' : 'v'});
+            }
+            
+            // Start robot movement
+            if (mazeState.robotInterval) clearInterval(mazeState.robotInterval);
+            mazeState.robotInterval = setInterval(moveMazeRobots, 800);
+        }
+        
+        function renderMazeGrid() {
+            const grid = document.getElementById('mazeGridInner');
+            if (!grid) {
+                console.log('❌ Maze grid element not found!');
+                return;
+            }
+            grid.innerHTML = '';
+            
+            for (let y = 0; y < 15; y++) {
+                for (let x = 0; x < 15; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'maze-cell';
+                    
+                    if (mazeState.mazeGrid[y][x] === 'wall') {
+                        cell.classList.add('wall');
+                    } else {
+                        cell.classList.add('path');
+                        
+                        // Player
+                        if (x === mazeState.playerPos.x && y === mazeState.playerPos.y) {
+                            cell.classList.add('player');
+                        }
+                        // Robots
+                        else if (mazeState.robots.some(r => r.x === x && r.y === y)) {
+                            cell.classList.add('robot');
+                            cell.textContent = '🤖';
+                        }
+                        // Items
+                        else if (mazeState.items.some(item => item.x === x && item.y === y)) {
+                            cell.classList.add('item');
+                            cell.textContent = '⭐';
+                        }
+                        // Exit
+                        else if (x === mazeState.exitPos.x && y === mazeState.exitPos.y) {
+                            cell.classList.add('exit');
+                            cell.textContent = '🚪';
+                        }
+                    }
+                    
+                    grid.appendChild(cell);
+                }
+            }
+        }
+        
+        function setupMazeKeyboard() {
+            // Remove any existing maze handlers
+            if (window.mazeKeyHandler) {
+                document.removeEventListener('keydown', window.mazeKeyHandler);
+                window.mazeKeyHandler = null;
+            }
+            
+            window.mazeKeyHandler = (e) => {
+                if (!mazeState.active) {
+                    document.removeEventListener('keydown', window.mazeKeyHandler);
+                    window.mazeKeyHandler = null;
+                    return;
+                }
+                
+                // Only handle maze keys
+                const mazeKeys = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'];
+                if (!mazeKeys.includes(e.key.toLowerCase())) {
+                    return;
+                }
+                
+                e.preventDefault();
+                e.stopPropagation();
+                
+                let newX = mazeState.playerPos.x;
+                let newY = mazeState.playerPos.y;
+                
+                switch(e.key.toLowerCase()) {
+                    case 'arrowup':
+                    case 'w':
+                        newY--;
+                        break;
+                    case 'arrowdown':
+                    case 's':
+                        newY++;
+                        break;
+                    case 'arrowleft':
+                    case 'a':
+                        newX--;
+                        break;
+                    case 'arrowright':
+                    case 'd':
+                        newX++;
+                        break;
+                }
+                
+                moveMazePlayer(newX, newY);
+            };
+            
+            document.addEventListener('keydown', window.mazeKeyHandler);
+            console.log('🎮 Maze keyboard controls activated!');
+        }
+        
+        function moveMazePlayer(newX, newY) {
+            // Check bounds and walls
+            if (newX < 0 || newX >= 15 || newY < 0 || newY >= 15) return;
+            if (mazeState.mazeGrid[newY][newX] === 'wall') return;
+            
+            // Move player
+            mazeState.playerPos.x = newX;
+            mazeState.playerPos.y = newY;
+            
+            // Check for item collection
+            const itemIndex = mazeState.items.findIndex(item => item.x === newX && item.y === newY);
+            if (itemIndex !== -1) {
+                mazeState.items.splice(itemIndex, 1);
+                mazeState.itemsCollected++;
+                document.getElementById('mazeItemsCount').textContent = mazeState.itemsCollected;
+            }
+            
+            // Check for robot collision
+            if (mazeState.robots.some(r => r.x === newX && r.y === newY)) {
+                showMazeGameOver();
+                return;
+            }
+            
+            // Check for exit
+            if (newX === mazeState.exitPos.x && newY === mazeState.exitPos.y && 
+                mazeState.itemsCollected === mazeState.itemsTotal) {
+                closeMazePuzzle(true);
+            }
+            
+            renderMazeGrid();
+        }
+        
+        function showMazeGameOver() {
+            console.log('💀 Showing Maze Game Over screen');
+            
+            // Stop robot movement
+            if (mazeState.robotInterval) {
+                clearInterval(mazeState.robotInterval);
+                mazeState.robotInterval = null;
+            }
+            
+            // Show Game Over screen
+            const screen = document.getElementById('mazeGameOverScreen');
+            screen.style.display = 'block';
+            setTimeout(() => {
+                screen.style.opacity = '1';
+            }, 50);
+        }
+        
+        function hideMazeGameOver() {
+            const screen = document.getElementById('mazeGameOverScreen');
+            screen.style.opacity = '0';
+            setTimeout(() => {
+                screen.style.display = 'none';
+            }, 300);
+        }
+        
+        function moveMazeRobots() {
+            if (!mazeState.active) {
+                if (mazeState.robotInterval) {
+                    clearInterval(mazeState.robotInterval);
+                }
+                return;
+            }
+            
+            mazeState.robots.forEach(robot => {
+                let newX = robot.x;
+                let newY = robot.y;
+                
+                if (robot.dir === 'h') {
+                    newX += Math.random() < 0.5 ? 1 : -1;
+                } else {
+                    newY += Math.random() < 0.5 ? 1 : -1;
+                }
+                
+                // Check if valid move
+                if (newX >= 1 && newX <= 13 && newY >= 1 && newY <= 13 &&
+                    mazeState.mazeGrid[newY][newX] !== 'wall' &&
+                    !mazeState.robots.some(r => r !== robot && r.x === newX && r.y === newY)) {
+                    robot.x = newX;
+                    robot.y = newY;
+                } else {
+                    // Change direction
+                    robot.dir = robot.dir === 'h' ? 'v' : 'h';
+                }
+                
+                // Check collision with player
+                if (robot.x === mazeState.playerPos.x && robot.y === mazeState.playerPos.y) {
+                    showMazeGameOver();
+                    return;
+                }
+            });
+            
+            renderMazeGrid();
+        }
+        
+        function closeMazePuzzle(success) {
+            console.log('🎮 Closing Maze puzzle. Success: ' + success);
+            
+            // Remove keyboard handler
+            if (window.mazeKeyHandler) {
+                document.removeEventListener('keydown', window.mazeKeyHandler);
+                window.mazeKeyHandler = null;
+            }
+            
+            const screen = document.getElementById('mazePuzzleScreen');
+            screen.style.opacity = '0';
+            setTimeout(() => {
+                screen.style.display = 'none';
+            }, 300);
+            mazeState.active = false;
+            
+            if (mazeState.robotInterval) {
+                clearInterval(mazeState.robotInterval);
+                mazeState.robotInterval = null;
+            }
+            
+            // Clear input state
+            gameState.input = { left: false, right: false, jump: false, action: false, jumpPressed: false };
+            
+            // Unpause game after transition
+            setTimeout(() => {
+                gameState.paused = false;
+                console.log('🎮 Game unpaused, controls restored');
+            }, 300);
+            
+            if (success && mazeState.currentPuzzle) {
+                // Mark puzzle as solved
+                const puzzle = mazeState.currentPuzzle;
+                const configPuzzle = window.gameConfig.puzzles[puzzle.character];
+                if (configPuzzle) {
+                    configPuzzle.solved = true;
+                }
+                
+                if (!gameState.puzzleState.puzzlesSolved.includes(puzzle.id)) {
+                    gameState.puzzleState.puzzlesSolved.push(puzzle.id);
+                }
+                
+                // 🎉 TRIGGER CONFETTI CELEBRATION!
+                triggerConfetti(puzzle.character);
+                
+                const charName = puzzle.character.charAt(0).toUpperCase() + puzzle.character.slice(1);
+                console.log('✅ Puzzle ' + puzzle.id + ' solved by ' + charName + ' via maze!');
+                
+                updateProgressBar();
+                checkPuzzleCompletion();
+            }
+        }
+        
+        // ===== FLAPPY BIRD PUZZLE SYSTEM (for Hawk) =====
+        function showFlappyBird(puzzle) {
+            console.log('🎮 Starting Flappy Bird for: ' + puzzle.id);
+            
+            gameState.paused = true;
+            flappyState.active = true;
+            flappyState.currentPuzzle = puzzle;
+            flappyState.score = 0;
+            flappyState.goalScore = 10;
+            flappyState.gameOver = false;
+            flappyState.bird = {x: 100, y: 250, velocity: 0, radius: 20};
+            flappyState.pipes = [];
+            flappyState.frameCount = 0;
+            
+            gameState.input = { left: false, right: false, jump: false, action: false, jumpPressed: false };
+            
+            flappyState.canvas = document.getElementById('flappyCanvas');
+            flappyState.ctx = flappyState.canvas.getContext('2d');
+            
+            const title = document.getElementById('flappyBirdTitle');
+            title.textContent = puzzle.character === 'hawk' ? '🦅 Hawk\'s Flying Challenge' : '🦊 Fox\'s Flying Challenge';
+            
+            document.getElementById('flappyGoal').textContent = flappyState.goalScore;
+            document.getElementById('flappyScore').textContent = '0';
+            
+            setupFlappyControls();
+            
+            const screen = document.getElementById('flappyBirdScreen');
+            screen.style.display = 'block';
+            setTimeout(() => {
+                screen.style.opacity = '1';
+                console.log('✅ Flappy Bird screen visible!');
+                startFlappyGame();
+            }, 50);
+        }
+        
+        function setupFlappyControls() {
+            if (window.flappyKeyHandler) {
+                document.removeEventListener('keydown', window.flappyKeyHandler);
+            }
+            
+            window.flappyKeyHandler = (e) => {
+                if (!flappyState.active) return;
+                if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    e.preventDefault();
+                    flapBird();
+                }
+            };
+            
+            document.addEventListener('keydown', window.flappyKeyHandler);
+            
+            const canvas = flappyState.canvas;
+            const handleFlap = (e) => {
+                if (!flappyState.active) return;
+                e.preventDefault();
+                flapBird();
+            };
+            
+            canvas.addEventListener('click', handleFlap);
+            canvas.addEventListener('touchstart', handleFlap);
+        }
+        
+        function flapBird() {
+            if (flappyState.gameOver) return;
+            flappyState.bird.velocity = flappyState.flapPower;
+        }
+        
+        function startFlappyGame() {
+            flappyState.gameOver = false;
+            flappyState.score = 0;
+            flappyState.bird = {x: 150, y: 250, velocity: 0, radius: 20}; // Start from left-middle
+            flappyState.pipes = [];
+            flappyState.frameCount = 0;
+            
+            // Adjust goal score based on level
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            if (currentLevel === 1) {
+                flappyState.goalScore = 3;
+            } else if (currentLevel === 2) {
+                flappyState.goalScore = 6;
+            } else {
+                flappyState.goalScore = 9;
+            }
+            
+            // Make it much easier
+            flappyState.pipeGap = 250; // Very big gap
+            flappyState.pipeSpeed = 1.2; // Very slow
+            flappyState.gravity = 0.25; // Very gentle gravity
+            flappyState.flapPower = -5; // Gentle flap
+            
+            // Update UI with new goal
+            document.getElementById('flappyGoal').textContent = flappyState.goalScore;
+            document.getElementById('flappyScore').textContent = '0';
+            
+            flappyGameLoop();
+        }
+        
+        function flappyGameLoop() {
+            if (!flappyState.active) return;
+            
+            const ctx = flappyState.ctx;
+            const canvas = flappyState.canvas;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#E0F6FF');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            if (!flappyState.gameOver) {
+                flappyState.bird.velocity += flappyState.gravity;
+                flappyState.bird.y += flappyState.bird.velocity;
+                
+                flappyState.frameCount++;
+                
+                // Don't spawn pipes at the very beginning - wait 120 frames (2 seconds)
+                if (flappyState.frameCount > 120 && flappyState.frameCount % 180 === 0) {
+                    // Start pipes from middle of screen (x = 350) instead of right edge
+                    const minGapY = 120; // More distance from top
+                    const maxGapY = canvas.height - flappyState.pipeGap - 120; // More distance from bottom
+                    const gapY = Math.random() * (maxGapY - minGapY) + minGapY;
+                    
+                    flappyState.pipes.push({x: 350, gapY: gapY, scored: false});
+                }
+                
+                flappyState.pipes.forEach((pipe, index) => {
+                    pipe.x -= flappyState.pipeSpeed;
+                    
+                    if (pipe.x + flappyState.pipeWidth < 0) {
+                        flappyState.pipes.splice(index, 1);
+                    }
+                    
+                    if (!pipe.scored && pipe.x + flappyState.pipeWidth < flappyState.bird.x) {
+                        pipe.scored = true;
+                        flappyState.score++;
+                        document.getElementById('flappyScore').textContent = flappyState.score;
+                        
+                        if (flappyState.score >= flappyState.goalScore) {
+                            flappyState.gameOver = true;
+                            setTimeout(() => closeFlappyBird(true), 1000);
+                        }
+                    }
+                    
+                    if (checkFlappyCollision(pipe)) {
+                        flappyState.gameOver = true;
+                        showFlappyGameOver();
+                    }
+                });
+                
+                if (flappyState.bird.y - flappyState.bird.radius < 0 || 
+                    flappyState.bird.y + flappyState.bird.radius > canvas.height) {
+                    flappyState.gameOver = true;
+                    showFlappyGameOver();
+                }
+            }
+            
+            // Draw pipes with nice gradient
+            flappyState.pipes.forEach(pipe => {
+                const pipeGradient = ctx.createLinearGradient(pipe.x, 0, pipe.x + flappyState.pipeWidth, 0);
+                pipeGradient.addColorStop(0, '#22c55e');
+                pipeGradient.addColorStop(0.5, '#4ade80');
+                pipeGradient.addColorStop(1, '#22c55e');
+                
+                ctx.fillStyle = pipeGradient;
+                ctx.fillRect(pipe.x, 0, flappyState.pipeWidth, pipe.gapY);
+                ctx.fillRect(pipe.x, pipe.gapY + flappyState.pipeGap, flappyState.pipeWidth, canvas.height);
+                
+                ctx.strokeStyle = '#16a34a';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(pipe.x, 0, flappyState.pipeWidth, pipe.gapY);
+                ctx.strokeRect(pipe.x, pipe.gapY + flappyState.pipeGap, flappyState.pipeWidth, canvas.height);
+            });
+            
+            // Draw bird with gradient and details
+            const birdGradient = ctx.createRadialGradient(
+                flappyState.bird.x, flappyState.bird.y, 5,
+                flappyState.bird.x, flappyState.bird.y, flappyState.bird.radius
+            );
+            birdGradient.addColorStop(0, '#a855f7');
+            birdGradient.addColorStop(1, '#7E22CE');
+            
+            ctx.fillStyle = birdGradient;
+            ctx.beginPath();
+            ctx.arc(flappyState.bird.x, flappyState.bird.y, flappyState.bird.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Bird eye
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(flappyState.bird.x + 8, flappyState.bird.y - 5, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Bird pupil
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(flappyState.bird.x + 9, flappyState.bird.y - 5, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Bird beak
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.moveTo(flappyState.bird.x + flappyState.bird.radius - 5, flappyState.bird.y);
+            ctx.lineTo(flappyState.bird.x + flappyState.bird.radius + 5, flappyState.bird.y - 3);
+            ctx.lineTo(flappyState.bird.x + flappyState.bird.radius + 5, flappyState.bird.y + 3);
+            ctx.closePath();
+            ctx.fill();
+            
+            if (flappyState.active) requestAnimationFrame(flappyGameLoop);
+        }
+        
+        function checkFlappyCollision(pipe) {
+            const bird = flappyState.bird;
+            if (bird.x + bird.radius > pipe.x && bird.x - bird.radius < pipe.x + flappyState.pipeWidth) {
+                if (bird.y - bird.radius < pipe.gapY || bird.y + bird.radius > pipe.gapY + flappyState.pipeGap) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        function showFlappyGameOver() {
+            const screen = document.getElementById('flappyGameOverScreen');
+            screen.style.display = 'block';
+            setTimeout(() => screen.style.opacity = '1', 50);
+        }
+        
+        function hideFlappyGameOver() {
+            const screen = document.getElementById('flappyGameOverScreen');
+            screen.style.opacity = '0';
+            setTimeout(() => screen.style.display = 'none', 300);
+        }
+        
+        function resetFlappyBird() {
+            hideFlappyGameOver();
+            startFlappyGame();
+        }
+        
+        function closeFlappyBird(success) {
+            if (window.flappyKeyHandler) {
+                document.removeEventListener('keydown', window.flappyKeyHandler);
+                window.flappyKeyHandler = null;
+            }
+            
+            const screen = document.getElementById('flappyBirdScreen');
+            screen.style.opacity = '0';
+            setTimeout(() => screen.style.display = 'none', 300);
+            flappyState.active = false;
+            
+            gameState.input = { left: false, right: false, jump: false, action: false, jumpPressed: false };
+            
+            setTimeout(() => {
+                gameState.paused = false;
+                console.log('🎮 Game unpaused');
+            }, 300);
+            
+            if (success && flappyState.currentPuzzle) {
+                const puzzle = flappyState.currentPuzzle;
+                const configPuzzle = window.gameConfig.puzzles[puzzle.character];
+                if (configPuzzle) configPuzzle.solved = true;
+                
+                if (!gameState.puzzleState.puzzlesSolved.includes(puzzle.id)) {
+                    gameState.puzzleState.puzzlesSolved.push(puzzle.id);
+                }
+                
+                triggerConfetti(puzzle.character);
+                
+                console.log('✅ Puzzle ' + puzzle.id + ' solved via Flappy Bird!');
+                updateProgressBar();
+                checkPuzzleCompletion();
+            }
+        }
+        
+        function makeChoice(choice) {
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            window.gameConfig.moralChoice = choice;
+            window.gameConfig['level' + currentLevel + 'Choice'] = choice;
+            closeChoicePanel();
+            
+            if (choice === 'technology') {
+                window.gameConfig.lightingIntensity = 0.9;
+            } else {
+                window.gameConfig.lightingIntensity = 0.5;
+            }
+            
+            // Show completion screen immediately
+            showCompletionScreen(choice);
+        }
+        
+        function showCompletionScreen(choice) {
+            gameState.paused = true;
+            
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            const levelData = LEVEL_DATA[currentLevel];
+            
+            let message = '';
+            if (choice === 'technology') {
+                message = "You've restored the ancient machine. Technology hums to life, bringing order and precision to " + levelData.name + ". The balance shifts toward innovation.";
+            } else {
+                message = "You've let nature flourish. The sacred tree grows stronger, its roots spreading through the machinery. The balance shifts toward wild growth.";
+            }
+            
+            message += " Congratulations! You've completed Level " + currentLevel + "!";
+            
+            document.getElementById('completionMessage').textContent = message;
+            document.getElementById('statOrbs').textContent = `${window.gameConfig.collectedOrbs.length}/${window.gameConfig.memoryOrbs.length}`;
+            
+            const totalPuzzles = 3; // Always 3 puzzles per level
+            const solvedPuzzles = gameState.puzzleState.puzzlesSolved.length;
+            document.getElementById('statPuzzles').textContent = `${solvedPuzzles}/${totalPuzzles}`;
+            
+            document.getElementById('statChoice').textContent = choice === 'technology' ? 'Technology' : 'Nature';
+            
+            const continueBtn = document.getElementById('continueBtn');
+            if (currentLevel >= 2) { // Adjust based on your actual level count
+                continueBtn.textContent = 'See Final Ending';
+            } else {
+                continueBtn.textContent = 'Continue to Next Level';
+            }
+            
+            document.getElementById('completionScreen').classList.add('visible');
+        }
+        
+        function closeCompletionScreen() {
+            document.getElementById('completionScreen').classList.remove('visible');
+            gameState.paused = false;
+        }
+        
+        // ===== LEVEL MANAGEMENT =====
+        function loadLevel(levelNum) {
+            const levelData = LEVEL_DATA[levelNum];
+            if (!levelData) {
+                console.log('Level ' + levelNum + ' not found');
+                return;
+            }
+            
+            // Update config with level data
+            window.gameConfig.currentLevel = levelNum;
+            window.gameConfig.platforms = levelData.platforms;
+            window.gameConfig.memoryOrbs = levelData.memoryOrbs.map(orb => ({...orb, collected: false}));
+            window.gameConfig.collectedOrbs = [];
+            window.gameConfig.moralChoice = null;
+            
+            // Setup puzzles - simplified to 3 puzzles per level (one per character)
+            if (levelData.puzzles) {
+                window.gameConfig.puzzles = {
+                    otter: levelData.puzzles.otter ? {...levelData.puzzles.otter, solved: false} : null,
+                    fox: levelData.puzzles.fox ? {...levelData.puzzles.fox, solved: false} : null,
+                    hawk: levelData.puzzles.hawk ? {...levelData.puzzles.hawk, solved: false} : null
+                };
+            }
+            
+            // Setup level-specific systems
+            if (levelData.waterSources) {
+                window.gameConfig.waterSources = levelData.waterSources;
+            } else {
+                window.gameConfig.waterSources = [];
+            }
+            
+            // Reset puzzle state - track which puzzles are solved
+            gameState.puzzleState = {
+                puzzlesSolved: [] // Will contain puzzle IDs like 'otter_puzzle', 'fox_puzzle', 'hawk_puzzle'
+            };
+            
+            // Reset obstacle system
+            gameState.fallingObstacles = [];
+            gameState.obstacleSpawnTimer = 0;
+            gameState.lives = 3;
+            
+            // Reset character positions - spawn on first platform
+            const firstPlatform = levelData.platforms[0];
+            const startX = firstPlatform.x + 100;
+            const startY = firstPlatform.y - 80; // Spawn above the platform
+            
+            gameState.characters.fox.x = startX;
+            gameState.characters.fox.y = startY;
+            gameState.characters.fox.vx = 0;
+            gameState.characters.fox.vy = 0;
+            gameState.characters.fox.grounded = false;
+            
+            gameState.characters.otter.x = startX + 60;
+            gameState.characters.otter.y = startY;
+            gameState.characters.otter.vx = 0;
+            gameState.characters.otter.vy = 0;
+            gameState.characters.otter.grounded = false;
+            gameState.characters.otter.swimming = false;
+            
+            gameState.characters.hawk.x = startX + 120;
+            gameState.characters.hawk.y = startY;
+            gameState.characters.hawk.vx = 0;
+            gameState.characters.hawk.vy = 0;
+            gameState.characters.hawk.grounded = false;
+            gameState.characters.hawk.gliding = false;
+            
+            // Reset camera
+            gameState.camera.x = 0;
+            gameState.camera.y = 0;
+            gameState.camera.targetX = 0;
+            gameState.camera.targetY = 0;
+            
+            // Update UI with difficulty stars
+            const difficultyStars = '★'.repeat(levelNum) + '☆'.repeat(5 - levelNum);
+            document.getElementById('levelIndicator').textContent = 'Level ' + levelNum + ': ' + levelData.name + ' ' + difficultyStars;
+            updateOrbCounter();
+            
+            // Update start screen for this level
+            const subtitle = document.querySelector('#startScreen .subtitle');
+            if (subtitle) {
+                subtitle.textContent = 'Level ' + levelNum + ': ' + levelData.name;
+            }
+            
+            const storyIntro = document.querySelector('#startScreen .story-intro p');
+            if (storyIntro) {
+                storyIntro.textContent = levelData.intro;
+            }
+            
+            console.log('Loaded Level ' + levelNum + ': ' + levelData.name);
+        }
+        
+        function completeLevel() {
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            
+            // Record completion
+            if (!window.gameConfig.levelsCompleted) {
+                window.gameConfig.levelsCompleted = [];
+            }
+            if (!window.gameConfig.levelsCompleted.includes(currentLevel)) {
+                window.gameConfig.levelsCompleted.push(currentLevel);
+            }
+            
+            // Check if game is complete
+            if (currentLevel >= 2) { // Adjust based on your actual level count
+                window.gameConfig.gameComplete = true;
+                showFinalEnding();
+            } else {
+                // Load next level after a delay
+                setTimeout(() => {
+                    closeCompletionScreen();
+                    
+                    // Load the next level
+                    const nextLevel = currentLevel + 1;
+                    loadLevel(nextLevel);
+                    
+                    // Show the start screen for the new level
+                    setTimeout(() => {
+                        const startScreen = document.getElementById('startScreen');
+                        startScreen.classList.add('visible');
+                        gameState.paused = true;
+                        
+                        console.log('🎮 Ready to start Level ' + nextLevel);
+                    }, 300);
+                }, 1500);
+            }
+        }
+        
+        function showFinalEnding() {
+            gameState.paused = true;
+            
+            // Calculate play time
+            const playTime = Math.floor((Date.now() - gameStartTime) / 1000);
+            const minutes = Math.floor(playTime / 60);
+            const seconds = playTime % 60;
+            const timeString = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+            
+            // Determine ending based on choices
+            const techChoices = window.gameConfig.levelsCompleted.filter((_, i) => {
+                return window.gameConfig['level' + (i+1) + 'Choice'] === 'technology';
+            }).length;
+            
+            const natureChoices = window.gameConfig.levelsCompleted.length - techChoices;
+            
+            let endingText = '';
+            let balanceText = '';
+            
+            if (Math.abs(techChoices - natureChoices) <= 1) {
+                balanceText = 'Perfect Harmony';
+                endingText = 'You have achieved true balance. The Cradle thrives as a living testament to coexistence—where technology enhances nature and nature empowers technology.';
+            } else if (techChoices > natureChoices) {
+                balanceText = 'Order Restored';
+                endingText = 'You have chosen the path of technology and order. The world hums with efficient precision as restored machines work in perfect synchronization.';
+            } else {
+                balanceText = 'Wild Growth';
+                endingText = 'You have chosen the path of nature and wild growth. The world explodes with untamed life as plants reclaim every surface.';
+            }
+            
+            document.getElementById('endingText').textContent = endingText;
+            document.getElementById('finalTime').textContent = timeString;
+            document.getElementById('finalLevels').textContent = window.gameConfig.levelsCompleted.length + '/2';
+            document.getElementById('finalBalance').textContent = balanceText;
+            
+            document.getElementById('completionScreen').classList.remove('visible');
+            setTimeout(() => {
+                document.getElementById('finalEndingScreen').classList.add('visible');
+            }, 500);
+        }
+        
+        function restartGame() {
+            document.getElementById('finalEndingScreen').classList.remove('visible');
+            window.gameConfig.currentLevel = 1;
+            window.gameConfig.levelsCompleted = [];
+            window.gameConfig.gameComplete = false;
+            window.gameConfig.totalPlayTime = 0;
+            gameStartTime = Date.now();
+            
+            loadLevel(1);
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('hidden');
+                    document.getElementById('splashScreen').classList.add('visible');
+                }, 1000);
+            }, 300);
+        }
+        
+        // ===== FALLING STONES SYSTEM =====
+        function updateObstacles(deltaTime) {
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            
+            // Only spawn obstacles in Level 2
+            if (currentLevel !== 2) return;
+            
+            // Update obstacle spawn timer
+            gameState.obstacleSpawnTimer += deltaTime;
+            
+            // Spawn new obstacles periodically
+            if (gameState.obstacleSpawnTimer > 120) { // Spawn every ~2 seconds
+                spawnFallingStone();
+                gameState.obstacleSpawnTimer = 0;
+            }
+            
+            // Update existing obstacles
+            gameState.fallingObstacles.forEach((obstacle, index) => {
+                // Apply gravity
+                obstacle.vy += 0.8;
+                obstacle.y += obstacle.vy * deltaTime;
+                
+                // Remove obstacles that fall off screen
+                if (obstacle.y > WORLD.HEIGHT + 100) {
+                    gameState.fallingObstacles.splice(index, 1);
+                }
+                
+                // Check collision with characters
+                checkObstacleCollision(obstacle);
+            });
+        }
+        
+        function spawnFallingStone() {
+            const char = gameState.characters[gameState.currentCharacter];
+            
+            // Spawn stones slightly ahead of the player's position
+            const spawnX = char.x + Math.random() * 800 + 400;
+            const spawnY = -50;
+            
+            const size = Math.random() * 40 + 30; // Random size between 30-70
+            
+            gameState.fallingObstacles.push({
+                x: spawnX,
+                y: spawnY,
+                vx: 0,
+                vy: 0,
+                width: size,
+                height: size,
+                type: 'stone',
+                warningTime: 60 // Show warning for 1 second before falling
+            });
+        }
+        
+        function checkObstacleCollision(obstacle) {
+            const char = gameState.characters[gameState.currentCharacter];
+            
+            // Simple rectangle collision
+            if (char.x + 60 > obstacle.x && 
+                char.x < obstacle.x + obstacle.width &&
+                char.y + 70 > obstacle.y && 
+                char.y < obstacle.y + obstacle.height) {
+                
+                // Player hit by obstacle!
+                handleObstacleHit();
+                
+                // Remove the obstacle that hit the player
+                const index = gameState.fallingObstacles.indexOf(obstacle);
+                if (index !== -1) {
+                    gameState.fallingObstacles.splice(index, 1);
+                }
+            }
+        }
+        
+        function handleObstacleHit() {
+            // Decrease lives
+            gameState.lives--;
+            
+            // Visual feedback
+            triggerScreenShake();
+            
+            // Show hit effect
+            showHitEffect();
+            
+            // Check for game over
+            if (gameState.lives <= 0) {
+                showGameOverScreen();
+            } else {
+                // Show warning message
+                showLifeWarning();
+            }
+        }
+        
+        function triggerScreenShake() {
+            // Simple screen shake effect
+            const originalX = gameState.camera.x;
+            const originalY = gameState.camera.y;
+            
+            let shakeIntensity = 10;
+            const shakeInterval = setInterval(() => {
+                gameState.camera.x = originalX + (Math.random() - 0.5) * shakeIntensity;
+                gameState.camera.y = originalY + (Math.random() - 0.5) * shakeIntensity;
+                shakeIntensity *= 0.9;
+                
+                if (shakeIntensity < 1) {
+                    clearInterval(shakeInterval);
+                    gameState.camera.x = originalX;
+                    gameState.camera.y = originalY;
+                }
+            }, 50);
+        }
+        
+        function showHitEffect() {
+            // Create a red flash effect
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.inset = '0';
+            flash.style.background = 'rgba(255, 0, 0, 0.3)';
+            flash.style.pointerEvents = 'none';
+            flash.style.zIndex = '350';
+            document.body.appendChild(flash);
+            
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(flash);
+                }, 300);
+            }, 100);
+        }
+        
+        function showLifeWarning() {
+            // Create warning message
+            const warning = document.createElement('div');
+            warning.style.position = 'fixed';
+            warning.style.top = '50%';
+            warning.style.left = '50%';
+            warning.style.transform = 'translate(-50%, -50%)';
+            warning.style.background = 'rgba(239, 68, 68, 0.9)';
+            warning.style.color = 'white';
+            warning.style.padding = '20px 40px';
+            warning.style.borderRadius = '12px';
+            warning.style.fontFamily = 'Fredoka, sans-serif';
+            warning.style.fontSize = '24px';
+            warning.style.fontWeight = 'bold';
+            warning.style.zIndex = '350';
+            warning.style.textAlign = 'center';
+            warning.textContent = `💔 Hit! ${gameState.lives} lives remaining!`;
+            document.body.appendChild(warning);
+            
+            setTimeout(() => {
+                warning.style.opacity = '0';
+                warning.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    document.body.removeChild(warning);
+                }, 500);
+            }, 1500);
+        }
+        
+        function showGameOverScreen() {
+            gameState.paused = true;
+            
+            const gameOverScreen = document.createElement('div');
+            gameOverScreen.id = 'fallingStonesGameOver';
+            gameOverScreen.style.position = 'fixed';
+            gameOverScreen.style.inset = '0';
+            gameOverScreen.style.background = 'rgba(0, 0, 0, 0.9)';
+            gameOverScreen.style.zIndex = '500';
+            gameOverScreen.style.display = 'flex';
+            gameOverScreen.style.flexDirection = 'column';
+            gameOverScreen.style.alignItems = 'center';
+            gameOverScreen.style.justifyContent = 'center';
+            gameOverScreen.style.color = 'white';
+            gameOverScreen.style.fontFamily = 'Fredoka, sans-serif';
+            
+            gameOverScreen.innerHTML = `
+                <h1 style="font-size: 48px; color: #ef4444; margin-bottom: 20px;">💀 GAME OVER!</h1>
+                <p style="font-size: 24px; margin-bottom: 30px;">You were crushed by falling debris!</p>
+                <p style="font-size: 18px; margin-bottom: 40px;">The ruins proved too dangerous...</p>
+                <button id="retryLevel2" style="padding: 18px 48px; background: linear-gradient(135deg, #ef4444, #dc2626); border: none; border-radius: 16px; color: white; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.4);">Try Again</button>
+            `;
+            
+            document.body.appendChild(gameOverScreen);
+            
+            document.getElementById('retryLevel2').addEventListener('click', () => {
+                document.body.removeChild(gameOverScreen);
+                restartLevel2();
+            });
+        }
+        
+        function restartLevel2() {
+            // Reset level 2
+            loadLevel(2);
+            gameState.paused = false;
+        }
+        
+        function renderObstacles() {
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            
+            // Only render obstacles in Level 2
+            if (currentLevel !== 2) return;
+            
+            gameState.fallingObstacles.forEach(obstacle => {
+                // Draw warning shadow for stones that haven't started falling yet
+                if (obstacle.warningTime > 0) {
+                    const pulse = Math.sin(Date.now() * 0.01) * 5 + 10;
+                    ctx.fillStyle = `rgba(239, 68, 68, ${0.3 + Math.sin(Date.now() * 0.02) * 0.2})`;
+                    ctx.beginPath();
+                    ctx.arc(obstacle.x + obstacle.width/2, obstacle.y + 100, obstacle.width + pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw warning icon
+                    ctx.fillStyle = '#ef4444';
+                    ctx.font = 'bold 20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⚠️', obstacle.x + obstacle.width/2, obstacle.y + 50);
+                    
+                    obstacle.warningTime--;
+                    if (obstacle.warningTime <= 0) {
+                        // Start falling
+                        obstacle.vy = 2;
+                    }
+                    return;
+                }
+                
+                // Draw the falling stone
+                ctx.fillStyle = '#6b7280';
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Stone texture
+                ctx.strokeStyle = '#4b5563';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Stone details
+                ctx.fillStyle = '#9ca3af';
+                ctx.beginPath();
+                ctx.arc(obstacle.x + obstacle.width * 0.3, obstacle.y + obstacle.height * 0.3, obstacle.width * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(obstacle.x + obstacle.width * 0.7, obstacle.y + obstacle.height * 0.6, obstacle.width * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Shadow effect
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.fillRect(obstacle.x - 2, obstacle.y + obstacle.height, obstacle.width + 4, 10);
+            });
+        }
+        
+        // ===== PHYSICS & COLLISION =====
+        function updatePhysics(deltaTime) {
+            const char = gameState.characters[gameState.currentCharacter];
+            const stats = CHAR_STATS[gameState.currentCharacter];
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            
+            // Horizontal movement
+            if (gameState.input.left) {
+                char.vx = -stats.speed;
+                char.facingRight = false;
+            } else if (gameState.input.right) {
+                char.vx = stats.speed;
+                char.facingRight = true;
+            } else {
+                char.vx *= WORLD.FRICTION;
+            }
+            
+            // Vertical movement
+            if (!char.grounded) {
+                // Special movement modes
+                if (gameState.currentCharacter === 'hawk' && char.gliding) {
+                    char.vy += WORLD.GRAVITY * 0.25;
+                    char.vy = Math.min(char.vy, stats.glideSpeed);
+                } else if (gameState.currentCharacter === 'otter' && char.swimming) {
+                    char.vy += WORLD.GRAVITY * 0.3;
+                    if (gameState.input.jump) {
+                        char.vy = -stats.swimSpeed * 0.5;
+                    }
+                } else {
+                    char.vy += WORLD.GRAVITY;
+                }
+            }
+            
+            // Jump
+            if (gameState.input.jump && char.grounded) {
+                char.vy = -stats.jumpForce;
+                char.grounded = false;
+            }
+            
+            // Gliding activation (Hawk)
+            if (gameState.currentCharacter === 'hawk' && !char.grounded && char.vy > 0 && gameState.input.jump) {
+                char.gliding = true;
+            } else if (char.grounded) {
+                char.gliding = false;
+            }
+            
+            // Update position
+            char.x += char.vx * deltaTime;
+            char.y += char.vy * deltaTime;
+            
+            // Collision detection
+            char.grounded = false;
+            
+            if (window.gameConfig.platforms) {
+                window.gameConfig.platforms.forEach(platform => {
+                    if (checkPlatformCollision(char, platform)) {
+                        char.y = platform.y - 70;
+                        char.vy = 0;
+                        char.grounded = true;
+                        char.gliding = false;
+                    }
+                });
+            }
+            
+            // Check water
+            char.swimming = false;
+            if (window.gameConfig.waterSources) {
+                window.gameConfig.waterSources.forEach(water => {
+                    if (checkInWater(char, water)) {
+                        char.swimming = true;
+                    }
+                });
+            }
+            
+            // World bounds
+            char.x = Math.max(30, Math.min(WORLD.WIDTH - 90, char.x));
+            if (char.y > WORLD.HEIGHT - 70) {
+                char.y = WORLD.HEIGHT - 70;
+                char.vy = 0;
+                char.grounded = true;
+            }
+            
+            // Check nearby interactables
+            checkNearbyInteractables(char);
+        }
+        
+        function checkPlatformCollision(char, platform) {
+            const charBottom = char.y + 70;
+            const charLeft = char.x;
+            const charRight = char.x + 60;
+            
+            const platformTop = platform.y;
+            const platformLeft = platform.x;
+            const platformRight = platform.x + platform.width;
+            
+            // Very forgiving collision - allow landing from above with generous horizontal overlap
+            return charBottom >= platformTop - 20 && 
+                   charBottom <= platformTop + 60 &&
+                   charRight > platformLeft - 10 &&
+                   charLeft < platformRight + 10 &&
+                   char.vy >= 0;
+        }
+        
+        function checkInWater(char, water) {
+            const waterTop = water.y + (1 - water.level) * 200;
+            return char.x + 30 > water.x &&
+                   char.x + 30 < water.x + water.width &&
+                   char.y + 35 > waterTop;
+        }
+        
+        function checkNearbyInteractables(char) {
+            let nearest = null;
+            let minDist = 100;
+            
+            // Check memory orbs (skip if already collected)
+            if (window.gameConfig.memoryOrbs) {
+                window.gameConfig.memoryOrbs.forEach(orb => {
+                    if (!orb.collected && !window.gameConfig.collectedOrbs.includes(orb.id)) {
+                        const dist = Math.sqrt((char.x + 30 - orb.x) ** 2 + (char.y + 35 - orb.y) ** 2);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            nearest = { ...orb, type: 'memoryOrb' };
+                        }
+                    }
+                });
+            }
+            
+            // Check puzzles - simple proximity check
+            if (window.gameConfig.puzzles) {
+                // Otter puzzle (Wordle)
+                if (window.gameConfig.puzzles.otter && !window.gameConfig.puzzles.otter.solved) {
+                    const puzzle = window.gameConfig.puzzles.otter;
+                    const dist = Math.sqrt((char.x + 30 - puzzle.x) ** 2 + (char.y + 35 - puzzle.y) ** 2);
+                    
+                    if (dist < minDist) {
+                        minDist = dist;
+                        nearest = { 
+                            ...puzzle, 
+                            type: 'puzzle', 
+                            character: 'otter', 
+                            puzzleType: 'wordle',
+                            id: puzzle.id 
+                        };
+                    }
+                }
+                
+                // Fox puzzle (Maze)
+                if (window.gameConfig.puzzles.fox && !window.gameConfig.puzzles.fox.solved) {
+                    const puzzle = window.gameConfig.puzzles.fox;
+                    const dist = Math.sqrt((char.x + 30 - puzzle.x) ** 2 + (char.y + 35 - puzzle.y) ** 2);
+                    
+                    if (dist < minDist) {
+                        minDist = dist;
+                        nearest = { 
+                            ...puzzle, 
+                            type: 'puzzle', 
+                            character: 'fox', 
+                            puzzleType: 'maze',
+                            id: puzzle.id 
+                        };
+                    }
+                }
+                
+                // Hawk puzzle (Flappy Bird)
+                if (window.gameConfig.puzzles.hawk && !window.gameConfig.puzzles.hawk.solved) {
+                    const puzzle = window.gameConfig.puzzles.hawk;
+                    const dist = Math.sqrt((char.x + 30 - puzzle.x) ** 2 + (char.y + 35 - puzzle.y) ** 2);
+                    
+                    if (dist < minDist) {
+                        minDist = dist;
+                        nearest = { 
+                            ...puzzle, 
+                            type: 'puzzle', 
+                            character: 'hawk', 
+                            puzzleType: 'flappy',
+                            id: puzzle.id 
+                        };
+                    }
+                }
+            }
+            
+            gameState.nearbyInteractable = nearest;
+            updateActionButton();
+        }
+        
+        // ===== CAMERA =====
+        function updateCamera() {
+            const char = gameState.characters[gameState.currentCharacter];
+            
+            // Smooth camera follow
+            gameState.camera.targetX = char.x - canvas.width / 2 + 30;
+            gameState.camera.targetY = char.y - canvas.height / 2 + 35;
+            
+            gameState.camera.x += (gameState.camera.targetX - gameState.camera.x) * 0.1;
+            gameState.camera.y += (gameState.camera.targetY - gameState.camera.y) * 0.1;
+            
+            // Clamp to world bounds
+            gameState.camera.x = Math.max(0, Math.min(WORLD.WIDTH - canvas.width, gameState.camera.x));
+            gameState.camera.y = Math.max(0, Math.min(WORLD.HEIGHT - canvas.height, gameState.camera.y));
+        }
+        
+        // ===== RENDERING =====
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.save();
+            ctx.translate(-gameState.camera.x, -gameState.camera.y);
+            
+            renderBackground();
+            renderWater();
+            renderPlatforms();
+            renderObjects();
+            renderMemoryOrbs();
+            renderCharacters();
+            renderObstacles();
+            renderConfetti();
+            
+            ctx.restore();
+        }
+        
+        function renderBackground() {
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            
+            // Level-specific background colors and effects
+            let gradient;
+            switch(currentLevel) {
+                case 1: // Whispering Forest - Green and lush
+                    gradient = ctx.createLinearGradient(0, 0, 0, WORLD.HEIGHT);
+                    gradient.addColorStop(0, '#1a3a2a');
+                    gradient.addColorStop(0.5, '#0f2a1f');
+                    gradient.addColorStop(1, '#0f1f15');
+                    break;
+                case 2: // Flooded Ruins - Blue and aquatic
+                    gradient = ctx.createLinearGradient(0, 0, 0, WORLD.HEIGHT);
+                    gradient.addColorStop(0, '#0a2a3a');
+                    gradient.addColorStop(0.5, '#0d3d4a');
+                    gradient.addColorStop(1, '#0a1f2a');
+                    break;
+                default:
+                    gradient = ctx.createLinearGradient(0, 0, 0, WORLD.HEIGHT);
+                    gradient.addColorStop(0, '#1a3a2a');
+                    gradient.addColorStop(1, '#0f1f15');
+            }
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, WORLD.WIDTH, WORLD.HEIGHT);
+        }
+        
+        function renderWater() {
+            if (!window.gameConfig.waterSources) return;
+            const currentLevel = window.gameConfig.currentLevel || 1;
+            
+            // Level-specific water colors
+            let waterColor, surfaceColor;
+            switch(currentLevel) {
+                case 1: // Forest - Green tinted water
+                    waterColor = 'rgba(13, 148, 136, 0.4)';
+                    surfaceColor = 'rgba(74, 222, 128, 0.6)';
+                    break;
+                case 2: // Flooded Ruins - Deep blue water
+                    waterColor = 'rgba(59, 130, 246, 0.5)';
+                    surfaceColor = 'rgba(96, 165, 250, 0.7)';
+                    break;
+                default:
+                    waterColor = 'rgba(13, 148, 136, 0.4)';
+                    surfaceColor = 'rgba(74, 222, 128, 0.6)';
+            }
+            
+            window.gameConfig.waterSources.forEach(water => {
+                const waterHeight = water.level * 200;
+                const waterTop = water.y + (1 - water.level) * 200;
+                
+                // Water body
+                ctx.fillStyle = waterColor;
+                ctx.fillRect(water.x, waterTop, water.width, waterHeight);
+                
+                // Water surface shimmer
+                ctx.strokeStyle = surfaceColor;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let x = 0; x < water.width; x += 10) {
+                    const wave = Math.sin((x + Date.now() * 0.002)) * 3;
+                    ctx.lineTo(water.x + x, waterTop + wave);
+                }
+                ctx.stroke();
+            });
+        }
+        
+        function renderPlatforms() {
+            if (!window.gameConfig.platforms) return;
+            window.gameConfig.platforms.forEach(platform => {
+                const assetId = platform.type === 'stone' ? 'stone_platform' : 'metal_platform';
+                const asset = assetCache[assetId];
+                
+                if (asset && asset.img.complete) {
+                    const tileSize = 50;
+                    const tiles = Math.ceil(platform.width / tileSize);
+                    
+                    for (let i = 0; i < tiles; i++) {
+                        const drawWidth = Math.min(tileSize, platform.width - i * tileSize);
+                        ctx.drawImage(asset.img, 
+                            platform.x + i * tileSize, 
+                            platform.y, 
+                            drawWidth, 
+                            50);
+                    }
+                } else {
+                    // Fallback
+                    ctx.fillStyle = platform.type === 'stone' ? '#6b7280' : '#475569';
+                    ctx.fillRect(platform.x, platform.y, platform.width, 50);
+                }
+            });
+        }
+        
+        function renderObjects() {
+            if (!window.gameConfig.puzzles) return;
+            
+            // Render puzzles
+            ['otter', 'fox', 'hawk'].forEach(charName => {
+                const puzzle = window.gameConfig.puzzles[charName];
+                if (!puzzle || puzzle.solved) return;
+                
+                const isNearby = gameState.nearbyInteractable?.type === 'puzzle' && gameState.nearbyInteractable?.id === puzzle.id;
+                
+                // Choose asset based on character
+                let assetId;
+                if (charName === 'otter') {
+                    assetId = 'water_valve';
+                } else if (charName === 'fox') {
+                    assetId = 'ancient_mechanism';
+                } else {
+                    assetId = 'aerial_mechanism';
+                }
+                
+                const asset = assetCache[assetId];
+                const size = 80;
+                
+                if (asset && asset.img.complete) {
+                    ctx.globalAlpha = 0.9;
+                    ctx.drawImage(asset.img, puzzle.x - size/2, puzzle.y - size/2, size, size);
+                    ctx.globalAlpha = 1;
+                } else {
+                    // Fallback
+                    ctx.fillStyle = CHAR_STATS[charName].color;
+                    ctx.fillRect(puzzle.x - 40, puzzle.y - 40, 80, 80);
+                }
+                
+                // Glow effect
+                if (isNearby) {
+                    const pulse = Math.sin(Date.now() * 0.005) * 0.2 + 0.4;
+                    ctx.fillStyle = CHAR_STATS[charName].color + Math.floor(pulse * 255).toString(16).padStart(2, '0');
+                    ctx.beginPath();
+                    ctx.arc(puzzle.x, puzzle.y, 55, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Show interaction hint
+                if (isNearby && currentMode === 'play') {
+                    const canUse = gameState.currentCharacter === charName;
+                    
+                    // Background box
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(puzzle.x - 100, puzzle.y - 80, 200, 60);
+                    
+                    const charEmoji = charName === 'fox' ? '🦊' : (charName === 'otter' ? '🦦' : '🦅');
+                    const charNameUpper = charName.charAt(0).toUpperCase() + charName.slice(1);
+                    const keyNum = charName === 'fox' ? '1' : (charName === 'otter' ? '2' : '3');
+                    
+                    ctx.fillStyle = canUse ? '#4ade80' : '#ef4444';
+                    ctx.font = 'bold 16px Poppins';
+                    ctx.textAlign = 'center';
+                    
+                    if (canUse) {
+                        ctx.fillText(`${charEmoji} ${charNameUpper.toUpperCase()}`, puzzle.x, puzzle.y - 55);
+                        ctx.font = '14px Poppins';
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fillText(puzzle.hint, puzzle.x, puzzle.y - 38);
+                        ctx.font = '12px Poppins';
+                        ctx.fillStyle = '#4ade80';
+                        ctx.fillText('Press R to activate', puzzle.x, puzzle.y - 23);
+                    } else {
+                        ctx.fillText(`⚠️ SWITCH TO ${charNameUpper.toUpperCase()}`, puzzle.x, puzzle.y - 55);
+                        ctx.font = '12px Poppins';
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                        ctx.fillText(`Press ${keyNum} or tap portrait`, puzzle.x, puzzle.y - 38);
+                    }
+                }
+            });
+        }
+
+        
+        function renderMemoryOrbs() {
+            if (!window.gameConfig.memoryOrbs) return;
+            const orbAsset = assetCache['memory_orb'];
+            
+            window.gameConfig.memoryOrbs.forEach(orb => {
+                // Skip if collected (check both the orb object and the collected list)
+                if (orb.collected || window.gameConfig.collectedOrbs.includes(orb.id)) return;
+                
+                const size = 45;
+                const pulse = Math.sin(Date.now() * 0.004) * 8;
+                const glow = Math.sin(Date.now() * 0.004) * 0.3 + 0.7;
+                
+                // Highlight if nearby
+                const isNearby = gameState.nearbyInteractable?.type === 'memoryOrb' && gameState.nearbyInteractable?.id === orb.id;
+                
+                // Glow effect
+                ctx.fillStyle = isNearby ? `rgba(96, 165, 250, ${glow * 0.5})` : `rgba(96, 165, 250, ${glow * 0.3})`;
+                ctx.beginPath();
+                ctx.arc(orb.x, orb.y + pulse, isNearby ? size * 2 : size * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (orbAsset && orbAsset.img.complete) {
+                    ctx.globalAlpha = glow;
+                    ctx.drawImage(orbAsset.img, 
+                        orb.x - size/2, 
+                        orb.y - size/2 + pulse, 
+                        size, 
+                        size);
+                    ctx.globalAlpha = 1;
+                } else {
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.beginPath();
+                    ctx.arc(orb.x, orb.y + pulse, size/2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Show interaction hint
+                if (isNearby && currentMode === 'play') {
+                    // Background box
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(orb.x - 85, orb.y - 65, 170, 45);
+                    
+                    ctx.fillStyle = '#60a5fa';
+                    ctx.font = 'bold 16px Poppins';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('✨ MEMORY ORB', orb.x, orb.y - 45);
+                    
+                    ctx.font = '13px Poppins';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.fillText('Press R to collect', orb.x, orb.y - 28);
+                }
+            });
+        }
+        
+        function renderCharacters() {
+            Object.keys(gameState.characters).forEach(charName => {
+                const char = gameState.characters[charName];
+                const assetId = charName + '_character';
+                const asset = assetCache[assetId];
+                
+                const width = 80;
+                const height = 90;
+                
+                if (asset && asset.img.complete) {
+                    ctx.save();
+                    ctx.translate(char.x + width/2, char.y + height/2);
+                    
+                    if (!char.facingRight) {
+                        ctx.scale(-1, 1);
+                    }
+                    
+                    if (charName !== gameState.currentCharacter) {
+                        ctx.globalAlpha = 0.4;
+                    }
+                    
+                    ctx.drawImage(asset.img, -width/2, -height/2, width, height);
+                    ctx.restore();
+                } else {
+                    // Fallback colored rectangle
+                    ctx.fillStyle = CHAR_STATS[charName].color;
+                    if (charName !== gameState.currentCharacter) {
+                        ctx.globalAlpha = 0.4;
+                    }
+                    
+                    ctx.fillRect(char.x, char.y, width, height);
+                    ctx.globalAlpha = 1;
+                }
+                
+                // Character indicator
+                if (charName === gameState.currentCharacter) {
+                    ctx.strokeStyle = CHAR_STATS[charName].color;
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(char.x - 2, char.y - 2, width + 4, height + 4);
+                }
+            });
+        }
+        
+        // ===== CONFETTI CELEBRATION SYSTEM =====
+        let confettiParticles = [];
+        
+        function triggerConfetti(character) {
+            const colors = {
+                fox: ['#C2410C', '#ea580c', '#fb923c', '#fdba74'],
+                otter: ['#0D9488', '#14b8a6', '#5eead4', '#99f6e4'],
+                hawk: ['#7E22CE', '#a855f7', '#c084fc', '#e9d5ff']
+            };
+            
+            const charColors = colors[character] || colors.fox;
+            const char = gameState.characters[character];
+            
+            // Create 50 confetti particles at character position
+            for (let i = 0; i < 50; i++) {
+                confettiParticles.push({
+                    x: char.x + 30,
+                    y: char.y + 35,
+                    vx: (Math.random() - 0.5) * 15,
+                    vy: -Math.random() * 15 - 5,
+                    color: charColors[Math.floor(Math.random() * charColors.length)],
+                    size: Math.random() * 8 + 4,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.3,
+                    gravity: 0.5,
+                    life: 120 // frames
+                });
+            }
+            
+            console.log('🎉 Confetti celebration for ' + character + '!');
+        }
+        
+        function updateConfetti() {
+            confettiParticles.forEach((particle, index) => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vy += particle.gravity;
+                particle.rotation += particle.rotationSpeed;
+                particle.life--;
+                
+                // Remove dead particles
+                if (particle.life <= 0) {
+                    confettiParticles.splice(index, 1);
+                }
+            });
+        }
+        
+        function renderConfetti() {
+            confettiParticles.forEach(particle => {
+                ctx.save();
+                ctx.translate(particle.x, particle.y);
+                ctx.rotate(particle.rotation);
+                
+                // Fade out based on remaining life
+                ctx.globalAlpha = Math.min(particle.life / 30, 1);
+                
+                ctx.fillStyle = particle.color;
+                ctx.fillRect(-particle.size/2, -particle.size/2, particle.size, particle.size);
+                
+                ctx.restore();
+            });
+        }
+        
+        // ===== GAME LOOP =====
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            const deltaTime = Math.min((timestamp - lastTime) / 16.67, 2);
+            lastTime = timestamp;
+            
+            if (currentMode === 'play' && !gameState.paused) {
+                updatePhysics(deltaTime);
+                updateCamera();
+                updateObstacles(deltaTime);
+            }
+            
+            // Always update confetti (even when paused)
+            updateConfetti();
+            
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // ===== MAIN RUN FUNCTION =====
+        function run(mode) {
+            console.log('Roots of Tomorrow - Starting...');
+            currentMode = mode;
+            
+            initCanvas();
+            
+            const assetIds = [
+                'fox_character', 'otter_character', 'hawk_character',
+                'character_switch_icon_fox', 'character_switch_icon_otter',
+                'character_switch_icon_hawk', 'memory_orb', 'water_valve', 
+                'ancient_mechanism', 'aerial_mechanism', 'stone_platform', 
+                'metal_platform'
+            ];
+            
+            // Simulate loading progress
+            let loadProgress = 0;
+            const loadingBarFill = document.getElementById('loadingBarFill');
+            const loadingText = document.getElementById('loadingText');
+            
+            const loadingInterval = setInterval(() => {
+                loadProgress += Math.random() * 15;
+                if (loadProgress > 95) loadProgress = 95;
+                
+                loadingBarFill.style.width = loadProgress + '%';
+                loadingText.textContent = 'Loading... ' + Math.floor(loadProgress) + '%';
+            }, 100);
+            
+            preloadAssets(assetIds).then(() => {
+                console.log('Assets loaded successfully');
+                
+                // Complete loading
+                clearInterval(loadingInterval);
+                loadingBarFill.style.width = '100%';
+                loadingText.textContent = 'Loading... 100%';
+                
+                // Set character icons in UI
+                const icons = {
+                    fox: document.getElementById('foxIcon'),
+                    otter: document.getElementById('otterIcon'),
+                    hawk: document.getElementById('hawkIcon')
+                };
+                
+                const startIcons = {
+                    fox: document.getElementById('startFoxIcon'),
+                    otter: document.getElementById('startOtterIcon'),
+                    hawk: document.getElementById('startHawkIcon')
+                };
+                
+                Object.keys(icons).forEach(char => {
+                    const asset = assetCache['character_switch_icon_' + char];
+                    if (asset && asset.img.complete) {
+                        icons[char].src = asset.img.src;
+                        if (startIcons[char]) {
+                            startIcons[char].src = asset.img.src;
+                        }
+                    }
+                });
+                
+                initGameState();
+                setupInput();
+                
+                // Hide loading screen and show splash screen after a brief delay
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('hidden');
+                    setTimeout(() => {
+                        document.getElementById('splashScreen').classList.add('visible');
+                    }, 500);
+                }, 800);
+                
+                if (mode === 'edit') {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    document.getElementById('splashScreen').style.display = 'none';
+                    document.getElementById('startScreen').style.display = 'none';
+                    document.getElementById('characterSwitcher').style.display = 'none';
+                    document.getElementById('statusBar').style.display = 'none';
+                    document.getElementById('joystickContainer').style.display = 'none';
+                    document.getElementById('actionButton').style.display = 'none';
+                } else {
+                    gameState.paused = true;
+                }
+                
+                requestAnimationFrame(gameLoop);
+                console.log('Game started successfully!');
+            }).catch(err => {
+                console.log('Error loading assets: ' + err);
+            });
+        }
+        
+        // Start the game when the page loads
+        window.addEventListener('load', function() {
+            run('play');
+        });
+    </script>
+</body>
+</html>
